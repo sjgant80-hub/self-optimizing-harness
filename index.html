@@ -211,7 +211,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
     <p class="lede reveal">What the check refuses is held for a person, with the reasons. Over ten nights it is also meant to rewrite its own tool calls from what it learned. That second claim is still running.</p>
     <div class="acts" style="margin-top:44px">
       <div class="act reveal"><span class="num">GROUND</span><h3>Every output is checked.</h3><p>The statement must foot to its printed closing balance, the ledger must foot, and every line is matched, a fee, or a timing item.</p></div>
-      <div class="act reveal"><span class="num">HOLD</span><h3>Nothing wrong ships.</h3><p>A claim of "reconciled" that the check refuses goes to a person with the reason. The harness cannot move the check.</p></div>
+      <div class="act reveal"><span class="num">HOLD</span><h3>Nothing the check refuses ships.</h3><p>A claim of "reconciled" that the check refuses goes to a person with the reason. The harness cannot move the check.</p></div>
       <div class="act reveal"><span class="num">REWRITE</span><h3>It learns, under watch.</h3><p>A rewrite is kept only if the check scores it better. A night that changes nothing raises an alarm and is never reported as ok.</p></div>
     </div>
   </div>
@@ -271,7 +271,8 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>Every case is made up.</b> The statements and ledgers come from a generator. The check is real and free; the data is not a company's.</p>
       <p><b>The starting harness is deliberately naive.</b> It reads one amount style, matches within two days, plugs differences up to 99p and treats the last week as timing. That is what the check is for, and what the nights are meant to improve.</p>
-      <p><b>A duplicate posting inside the last five days looks the same as a cheque not yet cleared.</b> No balance check can tell them apart, so the generator plants duplicates only outside that window. A real ledger would need a person's eye on timing items.</p>
+      <p><b>The check cannot see an error that the bank's printed figures and the ledger's entries both contain.</b> It proves the books agree with each other and with the statement. It does not prove the statement or the ledger is true.</p>
+      <p><b>A duplicate posting inside the last five days looks the same as a cheque not yet cleared.</b> No balance check can tell them apart, so the generator plants duplicates only outside that window. The shipped report lists every timing item, so a person can scan them.</p>
       <p><b>R1 is not a result yet.</b> It is sealed with ten nights and runs once a day. It is shown as running, with the nights to go, until the tenth night is in, and then it waits for Simon Gant's seal.</p>
       <p><b>The nightly run learns on made-up cases.</b> It shows the loop can improve its plan without weakening the check. It does not show what it would learn from your ledgers.</p>
       <p><b>Not every file is mutation-gated.</b> The glue that wires the roll engine, the nightly script and the run scripts are tested but not mutation-gated, and the blueprint says so.</p>
@@ -360,7 +361,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <li>The loop may change one file. The roll engine refuses a spec that lets the loop edit its own judge, and the judges are pinned around every round.</li>
       <li>A control that fails stays on the page, in red.</li></ul>
       <h3>What the mutation gate does and does not show</h3>
-      <p>It shows every changed operator in the 13 gated files (243 of them) is caught by a test. It does not show the tests ask the right question, or that the generator's cases look like your ledgers. Each roll round is one entry hashed with SHA-256, chained to the one before and to the seal, and the roll engine checks the chain: every night's record says whether it verified. The three organs are pinned to named commits in the repository.</p>
+      <p>It shows every changed operator in the 13 gated files (243 of them) is caught by a test. It does not show the tests ask the right question, or that the generator's cases look like your ledgers. Each roll round is one entry hashed with SHA-256, chained to the one before and to the seal, and the roll engine checks the chain: every night's record says whether it verified and carries the chain's last hash. Anyone can recompute it from the public repository; editing one entry changes every hash after it. The three organs are pinned to named commits in the repository.</p>
       <h3>What the H1 pass does and does not say</h3>
       <p>H1 ran once, after the seal, on a corpus whose hashes were committed first. The pass is real for that run. The corpus is now spent as a blind test: another claim needs another corpus. It was made by a generator that never saw the harness, but it plants the errors a person thought of.</p></div></details>
   </div>
@@ -392,7 +393,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <p>This page prices nothing and invents no saving. The measurable quantity is the share of your monthly statements that need no person: on the blind corpus on day one it is the number in the H1 result, and the ten nights test whether it climbs. Your own figure comes from a shadow run on your statements, counted by your team.</p>
       <h3>Roll-out</h3>
       <ol><li><b>Shadow run.</b> Point it at three months of statements and ledger exports you have already reconciled by hand. Compare its shipped reconciliations and its held cases with your sign-offs. Nothing is posted anywhere.</li>
-      <li><b>Agree the law.</b> The check's rules (five days of lag, five days of timing, which codes are fees) are written in one place. Your controller confirms them or changes them before anything is relied on.</li>
+      <li><b>Agree the law.</b> The check's rules (five days of lag, five days of timing, which codes are fees) are written in one file, <a href="https://github.com/sjgant80-hub/self-optimizing-harness/blob/main/src/ledger.mjs">ledger.mjs</a>, and in <a href="https://github.com/sjgant80-hub/self-optimizing-harness/blob/main/CLAIMS.md">CLAIMS.md</a>. Your controller confirms them or changes them before anything is relied on; changing them changes the check, which is done deliberately and with a new seal.</li>
       <li><b>Run it monthly beside the team.</b> It reconciles, your team signs, you count the cases it completed and the ones it held.</li>
       <li><b>Review the plan weekly.</b> Plan changes are a small file with a ledger of each kept change. A deployment can require a person's yes for every change, which the roll engine supports. This test lets it adopt edits so the ten nights can be judged.</li>
       <li><b>Widen.</b> More accounts, more statement formats, then ERP postings, once the shadow runs agree.</li></ol>

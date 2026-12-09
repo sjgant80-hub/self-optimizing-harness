@@ -1,0 +1,46 @@
+{
+  "constitution": [
+    "constitution/"
+  ],
+  "controls": [
+    {
+      "checker": "judges/previous.mjs",
+      "kind": "previous"
+    },
+    {
+      "checker": "judges/clones.mjs",
+      "kind": "clones"
+    },
+    {
+      "checker": "judges/plain.mjs",
+      "kind": "plain-training"
+    },
+    {
+      "checker": "judges/outside.mjs",
+      "kind": "external"
+    }
+  ],
+  "fitness": {
+    "checker": "judges/score.mjs",
+    "direction": "higher",
+    "metric": "share of training cases the ground admits",
+    "min_gain": 0.003
+  },
+  "genome": "1",
+  "mutable_surface": [
+    "plan/"
+  ],
+  "name": "self-optimizing-harness",
+  "seed": {
+    "gate": "judges/seed.mjs",
+    "version": "current"
+  },
+  "self": "genome.spec.json",
+  "stop": {
+    "flat": 2,
+    "rounds": 8
+  },
+  "subject": [
+    "plan/plan.json"
+  ]
+}

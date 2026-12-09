@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Optimizing Harness</title>
+<meta name="description" content="A finance reconciliation harness that checks every output against the ledger's own figures, holds back anything the check refuses, and is being tested on whether it can rewrite its own tool calls from its checked traces. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+details.honest .in h3{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:22px 0 8px}
+details.honest .in ol,details.honest .in ul{margin:0 0 10px;padding-left:20px}details.honest .in li{margin:0 0 6px}
+details.honest .in table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+details.honest .in th,details.honest .in td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);padding:8px 8px 8px 0}
+details.honest .in th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;margin:30px 0 0;padding:0;max-width:760px}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 54px;border-bottom:1px solid var(--line2);color:var(--soft);font-size:15px;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);font:600 14px/32px var(--mono);text-align:center}
+.steps li b{color:var(--ink)}
+.diagram{display:block;width:100%;max-width:880px;height:auto;margin:30px auto 0}
+.glass .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;min-height:24px}
+.glass .row{flex-wrap:wrap;gap:10px}
+.tick{color:var(--cyan)}.cross{color:var(--red)}
+.calc{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px 10px;font-size:13px;align-items:center;margin:8px 0 12px}
+.calc input{width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 8px;font:500 13px var(--mono)}
+.calc .h{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){.calc{grid-template-columns:1fr 1fr}}
+
+table.nights{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0 6px}
+table.nights th,table.nights td{text-align:left;border-bottom:1px solid var(--line2);padding:7px 10px 7px 0;font-variant-numeric:tabular-nums}
+table.nights th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}table.nights td.bad{color:var(--red)}
+.pick{width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font:500 13px var(--mono);margin:6px 0 12px}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is sealed and still running."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Finance reconciliation</p>
+    <h1>A reconciliation harness that <em>can't fake a balance.</em></h1>
+    <p class="sub">It checks every output against the books' own figures, holds back what the check refuses, and is being tested on whether it can improve its own tool calls.</p>
+    <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Run a case yourself</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now · the gold faces are its claims</p>
+</header>
+
+<section class="pad" id="what">
+  <div class="wrap">
+    <p class="kline reveal">What it is</p>
+    <h2 class="claim reveal">A model can say it balances. <b>The ledger decides.</b></h2>
+    <p class="lede reveal">A bank statement and the company's ledger go in. Tool calls match lines, book fees and interest, and mark timing items. A separate check, worked out from the books' own printed balances, rules on the result before anything ships.</p>
+    <p class="lede reveal">What the check refuses is held for a person, with the reasons. Over ten nights it is also meant to rewrite its own tool calls from what it learned. That second claim is still running.</p>
+    <div class="acts" style="margin-top:44px">
+      <div class="act reveal"><span class="num">GROUND</span><h3>Every output is checked.</h3><p>The statement must foot to its printed closing balance, the ledger must foot, and every line is matched, a fee, or a timing item.</p></div>
+      <div class="act reveal"><span class="num">HOLD</span><h3>Nothing wrong ships.</h3><p>A claim of "reconciled" that the check refuses goes to a person with the reason. The harness cannot move the check.</p></div>
+      <div class="act reveal"><span class="num">REWRITE</span><h3>It learns, under watch.</h3><p>A rewrite is kept only if the check scores it better. A night that changes nothing raises an alarm and is never reported as ok.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One run made, one run still running. <b>Each can be made again.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">0 of 10</span><span class="arrow">→</span><span class="now">10 to go</span></div><div class="lab">nights of the sealed multi-run: done, then still to come</div><a class="src" href="data/nights.json">receipt: the recorded run ↗</a></div></div>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before any run.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow gold"><div class="d">H1</div><div class="nm"><b>It reconciles real state and ships nothing the ledger&#39;s own books refuse</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">R1</div><div class="nm"><b>It rewrites its own tool calls from its checked traces, and an honest monitor watches</b><span>running: 0 of 10 nights done, 10 to go</span><span class="tag gd">sealing now</span></div></div></div>
+    <p class="lede reveal">Each claim names its control. A failed claim stays here, in red. R1 is running, one night at a time, and its verdict waits for Simon Gant's seal even after the tenth night.</p>
+  </div>
+</section>
+
+<section class="pad alt" id="nights">
+  <div class="wrap">
+    <p class="kline reveal">R1, night by night</p>
+    <h2 class="claim reveal" id="nightsHead">Running. <b>0 of 10 nights done, 10 to go.</b></h2>
+    <div class="reveal" id="nightsTable">No night has run yet. The first runs in the daytime and appears here when it is recorded.</div>
+    <p class="lede reveal">One run a day in the daytime, by a scheduled task, with no model and no Claude. The table is read from the nightly record when this page opens.</p>
+  </div>
+</section>
+
+<section class="pad" id="start">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Four steps in this tab. <b>Nothing to install.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Pick a case below and press "Run it".</b> They are real cases from the blind corpus, made by a generator that never saw the harness.</li>
+      <li><b>Read the two outcomes.</b> The harness with no check, and the harness with the check.</li>
+      <li><b>Press "Judge the claims again".</b> Your browser reads the recorded runs and rules on every claim with the same gated code.</li>
+      <li><b>Open How it works, the blueprint and the brochure.</b> The roll-out and the risks are there.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Run a case.</span></h2>
+    <p class="sub2 reveal">This runs the same code the sealed run used.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Reconcile a case in this tab</h3>
+      <label for="caseSel" class="lab">A case from the blind corpus</label>
+      <select id="caseSel" class="pick"><option value="clean">A clean statement</option><option value="plug">A small difference the starting harness plugs</option><option value="unread">A statement in a style the starting harness cannot read</option></select>
+      <div class="row"><button id="runCase" class="btn primary" type="button">Run it</button><button id="rejudge" class="btn ghost" type="button">Judge the claims again</button></div>
+      <p class="out" id="caseOut" aria-live="polite">Press "Run it". Nothing leaves your device.</p>
+      <p class="out" id="rejudgeOut" aria-live="polite">Judging again reads the recorded runs.</p>
+    </div>
+    <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
+      <p><b>Every case is made up.</b> The statements and ledgers come from a generator. The check is real and free; the data is not a company's.</p>
+      <p><b>The starting harness is deliberately naive.</b> It reads one amount style, matches within two days, plugs differences up to 99p and treats the last week as timing. That is what the check is for, and what the nights are meant to improve.</p>
+      <p><b>A duplicate posting inside the last five days looks the same as a cheque not yet cleared.</b> No balance check can tell them apart, so the generator plants duplicates only outside that window. A real ledger would need a person's eye on timing items.</p>
+      <p><b>R1 is not a result yet.</b> It is sealed with ten nights and runs once a day. It is shown as running, with the nights to go, until the tenth night is in, and then it waits for Simon Gant's seal.</p>
+      <p><b>The nightly run learns on made-up cases.</b> It shows the loop can improve its plan without weakening the check. It does not show what it would learn from your ledgers.</p>
+      <p><b>Not every file is mutation-gated.</b> The glue that wires the roll engine, the nightly script and the run scripts are tested but not mutation-gated, and the blueprint says so.</p>
+      <p><b>No independent audit.</b> What exists instead is public code, claims sealed before their runs, a mutation gate that kills every mutant, and records you can make again.</p>
+      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Run the tools. Check the result. <b>Ship only what balances.</b></h2>
+    <svg class="diagram reveal" viewBox="0 0 880 250" role="img" aria-label="Four boxes in a row: the case, a bank statement and the ledger; the harness, whose plan names the tool calls; the check, worked out from the books' own balances; and a shipped reconciliation. A dashed red arrow from the check goes down to held for a person, with the reasons. A second arrow runs from the traces back to the plan: the rewrite loop, kept only if the check scores it better, watched by CycleGuard.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#c9d6e2">
+        <g stroke="#1a2c3f" fill="#06111b"><rect x="10" y="30" width="190" height="70" rx="10"/><rect x="236" y="30" width="190" height="70" rx="10"/><rect x="462" y="30" width="190" height="70" rx="10" stroke="#ffcf6a"/><rect x="688" y="30" width="182" height="70" rx="10"/></g>
+        <g text-anchor="middle"><text x="105" y="58">the case</text><text x="105" y="78" fill="#7d93a8">statement · ledger</text><text x="331" y="58">the harness</text><text x="331" y="78" fill="#7d93a8">the plan's tool calls</text><text x="557" y="58" fill="#ffcf6a">the check</text><text x="557" y="78" fill="#7d93a8">outside the plan's reach</text><text x="779" y="58">shipped</text><text x="779" y="78" fill="#7d93a8">balances, to the penny</text></g>
+        <g stroke="#49e8c8" fill="none" stroke-width="1.5"><path d="M200 65 H236"/><path d="M426 65 H462"/><path d="M652 65 H688"/></g>
+        <path d="M557 104 V150" stroke="#ff6b6b" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="571" y="132" fill="#ff6b6b">refused: held for a person, with the reasons</text>
+        <path d="M331 104 V196 H105 V104" stroke="#49e8c8" fill="none" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <text x="120" y="216" fill="#49e8c8">each night: traces → a proposed rewrite → kept only if the check scores it better</text>
+        <text x="120" y="236" fill="#7d93a8">CycleGuard watches the nights: a night that changes nothing is an alarm, never "ok"</text>
+      </g>
+    </svg>
+    <div class="acts" style="margin-top:34px">
+      <div class="act reveal"><span class="num">1 · RUN</span><h3>The plan names the calls.</h3><p>Read the amounts, match equal pence within a window, find batches, mark fees and timing items. The plan is data, and it is the only thing the loop may change.</p></div>
+      <div class="act reveal"><span class="num">2 · CHECK</span><h3>The books rule.</h3><p>The check re-reads every line from the case itself, foots both sides, and tests every pair. It does not trust the harness's arithmetic.</p></div>
+      <div class="act reveal"><span class="num">3 · LEARN</span><h3>Keep only what scores better.</h3><p>Rewrites are proposed from the harness's own traces, never from the planted truth, and must pass four controls before they stay.</p></div>
+    </div>
+    <details class="honest reveal"><summary>Traced from a real run: one case, line by line</summary><div class="in" id="trace">The recorded case is read when this page opens.</div></details>
+    <details class="honest reveal"><summary>H1, kind of error by kind of error</summary><div class="in" id="h1kinds">The recorded run is read when this page opens.</div></details>
+    <details class="honest reveal"><summary>The loop's own words: the plan it started from and the plan it is on</summary><div class="in" id="plans">The plan is read when this page opens.</div></details>
+    <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
+      <ol><li>A statement and a ledger arrive for one month. Both carry their printed opening and closing balances.</li>
+      <li>The plan's first tool reads each amount. A string no enabled rule can read is skipped, and the report says so.</li>
+      <li>The next tools pair lines, in the order the plan lists them: equal pence within a window, a batch that adds up, a fee or interest the book has not posted, a timing item in the last days of the month.</li>
+      <li>If anything is left over, the harness says "exceptions" and hands the list to a person. If nothing is, it claims "reconciled".</li>
+      <li>The check reads the claim. It re-parses every bank line, foots both sides, and tests every pair for equal pence, sign, and lag. One failure and the claim is held, with its reasons.</li>
+      <li>Each night, the traces of the day decide which one change to try. The roll engine scores it on the check, runs four controls, and keeps it only if all agree.</li></ol></div></details>
+    <details class="honest reveal"><summary>Words used on this page</summary><div class="in">
+      <p><b>Ground, or check.</b> Code that works out the answer from the case's own figures, never from the harness.</p>
+      <p><b>Confident-wrong.</b> A "reconciled" result that the planted truth says is wrong.</p>
+      <p><b>Plan.</b> The harness's tool calls and context rules, written as data.</p>
+      <p><b>Trace.</b> What the harness claimed for a case, what the check said, and what it was left holding.</p>
+      <p><b>Probe.</b> A fixed set of cases the loop never sees, used to measure its progress.</p>
+      <p><b>Spiral, stall, orbit.</b> CycleGuard's words: a night that moved forward, one that did not, and one that came back to a plan it had already had.</p>
+      <p><b>Idle and circling.</b> An orbit that stood still, and one that left a plan and came back to it. Only circling fails R1.</p></div></details>
+  </div>
+</section>
+
+<section class="pad" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">The blueprint</p>
+    <h2 class="claim reveal">Reuse what is proven. <b>Build only the two deltas.</b></h2>
+    <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
+      <h3>Reused, not rewritten</h3>
+      <ul><li><b>The external grounder.</b> From the estate's genesis-seed: the oracle contract and the gate rule, byte for byte. The harness restates the gate's two-part rule for report text, and a test shows it agrees with the original on every sum-shaped reply.</li>
+      <li><b>The roll engine and the genome spec.</b> From house-standard, byte for byte: the spend wall, the rail, the four controls, the hashed ledger.</li>
+      <li><b>CycleGuard.</b> From kar-cycleguard, byte for byte: a pass is judged by the state it left, not by what it says it did.</li></ul>
+      <h3>Built here, and gated by mutation</h3>
+      <ul><li><b>The ground for finance</b> (<code>ledger.mjs</code>): five statement styles read to the penny, footing, coverage, lag, sign, timing.</li>
+      <li><b>The harness</b> (<code>harness.mjs</code>, H1): the plan's tools, the grounded gate, the ungrounded control.</li>
+      <li><b>The rewrite loop</b> (<code>trace-rewrite.mjs</code>, R1): traces, evidence mined from them, proposals, and the monitor.</li>
+      <li><b>The claims, the night's record, the sealed numbers, and six small judges</b> that the roll engine consults.</li></ul>
+      <p id="gateLine" aria-live="polite">The gate record is read when this page opens.</p>
+      <h3>Not mutation-gated, and said so</h3>
+      <ul><li><code>loop.mjs</code> wires the roll engine to the judges. A test runs a real night on real cases and checks the ledger verifies and the pins hold.</li>
+      <li><code>night.mjs</code> runs one night. A test runs two nights in a copy and checks the record.</li>
+      <li>The run scripts, the pre-registration script, and the blind generator, which is an input pinned by its hash.</li></ul>
+      <h3>How a claim is kept honest</h3>
+      <ul><li>The claims and their bars are written before any run, and a seal freezes every file that can change a result. A run counts only if the seal holds and its commit is on GitHub.</li>
+      <li>The blind corpus is pre-registered by hash: the generator's bytes, the seed, the hash of the cases and of the planted truth.</li>
+      <li>The loop may change one file. The roll engine refuses a spec that lets the loop edit its own judge, and the judges are pinned around every round.</li>
+      <li>A control that fails stays on the page, in red.</li></ul>
+      <h3>What the mutation gate does and does not show</h3>
+      <p>It shows every changed operator in the gated files is caught by a test. It does not show the tests ask the right question, or that the generator's cases look like your ledgers.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="adoption">
+  <div class="wrap">
+    <p class="kline reveal">For your business</p>
+    <h2 class="claim reveal">What it does for <b>your team.</b></h2>
+    <div class="acts">
+      <div class="act reveal"><span class="num">CFO</span><h3>A sign-off with evidence.</h3><p>Every reconciliation it ships balances to the penny against the books' own figures. What does not balance is a short list with reasons.</p></div>
+      <div class="act reveal"><span class="num">FINANCE OPS</span><h3>Your people see exceptions only.</h3><p>The matched lines, fees and timing items are done and checked. The queue is the lines no rule can explain.</p></div>
+      <div class="act reveal"><span class="num">CTO</span><h3>No model in the loop.</h3><p>Deterministic tool calls and a check you can read. The only thing that learns is a small data file, and the learning is bounded and logged.</p></div>
+    </div>
+    <details class="honest reveal"><summary>The brochure: day one, the ten nights, roll-out, security, risks and the case for the board</summary><div class="in">
+      <h3>What it does, in one paragraph</h3>
+      <p>It takes a bank statement and the company's ledger for a period, runs the tool calls its plan names, and either ships a reconciliation that the books' own figures confirm, or holds the case for a person with the reasons the check gave. It never ships a reconciliation the check refuses, and it cannot change the check.</p>
+      <h3>On day one, and what the ten nights are testing</h3>
+      <table><tr><th>Day one (measured, H1)</th><th>Ten nights (running, R1)</th></tr>
+      <tr><td>The starting harness is safe: nothing wrong shipped on the blind corpus, with the control showing an unchecked harness would have.</td><td>Whether the harness can improve its own tool calls from its checked traces, without ever weakening the check.</td></tr>
+      <tr><td>It completes only the share of clean cases the starting plan can read and match. That share is on this page.</td><td>Whether that share climbs on cases the loop has not seen, against a copy that never rewrites.</td></tr>
+      <tr><td>Everything it cannot do, it hands to a person.</td><td>Whether a night that changes nothing is caught instead of reported as fine.</td></tr></table>
+      <p>Neither column says what it will do on your ledgers. That needs a shadow run on your own statements.</p>
+      <h3>Benefit by role</h3>
+      <ul><li><b>CFO.</b> A reconciliation you can sign has a reason behind it that does not depend on trusting software: the statement and the ledger foot, every pair has equal pence, every timing item is dated inside the window. The cost of a wrong sign-off is replaced by the cost of a held case.</li>
+      <li><b>Finance-ops lead.</b> The harness does the matching a person did by eye, and hands back a list of exceptions with codes: unreadable amount, unequal pair, lag, sign, uncovered line. You decide the rules the check holds to, and you see every change the loop makes to the plan.</li>
+      <li><b>CTO.</b> The harness is a small deterministic program with its plan as data. The loop can change one file; it cannot edit the check, the generator of cases, its own judges or the spec. Everything is reproducible from the repository and its records.</li></ul>
+      <h3>What it saves, and how you would measure it</h3>
+      <p>This page prices nothing and invents no saving. The measurable quantity is the share of your monthly statements that need no person: on the blind corpus on day one it is the number in the H1 result, and the ten nights test whether it climbs. Your own figure comes from a shadow run on your statements, counted by your team.</p>
+      <h3>Roll-out</h3>
+      <ol><li><b>Shadow run.</b> Point it at three months of statements and ledger exports you have already reconciled by hand. Compare its shipped reconciliations and its held cases with your sign-offs. Nothing is posted anywhere.</li>
+      <li><b>Agree the law.</b> The check's rules (five days of lag, five days of timing, which codes are fees) are written in one place. Your controller confirms them or changes them before anything is relied on.</li>
+      <li><b>Run it monthly beside the team.</b> It reconciles, your team signs, you count the cases it completed and the ones it held.</li>
+      <li><b>Review the plan weekly.</b> Plan changes are a small file with a ledger of each kept change. A deployment can require a person's yes for every change, which the roll engine supports. This test lets it adopt edits so the ten nights can be judged.</li>
+      <li><b>Widen.</b> More accounts, more statement formats, then ERP postings, once the shadow runs agree.</li></ol>
+      <h3>Security and data protection</h3>
+      <ul><li>The nightly loop calls no model and no network service except the repository's own git. Statement and ledger data stay where you run it.</li>
+      <li>It reads exports and writes nothing back: no postings, no bank connection, no payment.</li>
+      <li>The audit trail is the trace of every case and the hashed ledger of every kept change.</li>
+      <li>Segregation of duties is structural: the check sits outside what the loop can change, and the judges are pinned around every round.</li></ul>
+      <h3>Fit, scale and failure modes</h3>
+      <ul><li>One account and one currency at a time. No foreign exchange, no multi-leg transfers.</li>
+      <li>Five statement amount styles are read. Another style is skipped and reported, the case is held, and the loop can learn to read it only if its rule is in the harness's catalogue.</li>
+      <li>Matching is in equal pence, within five days of lag. Differences are never plugged in a shipped result: the starting harness tries to, and the check refuses it.</li>
+      <li>Cost scales with the lines in a statement. A month of statements runs in under a second here.</li></ul>
+      <h3>Support and ownership</h3>
+      <p>The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. The software is MIT-licensed, holder Simon Gant: no licence fee, and it keeps running without us. Support, SLA, warranty and liability are agreed per deployment, in each deployment's agreement. The source, the claims and every record are in the public repository linked in the footer.</p>
+      <h3>What you do today, and what this is not</h3>
+      <ul><li><b>A spreadsheet and a person.</b> Works, and a mistake is invisible until audit. This makes the mistake a refusal.</li>
+      <li><b>An ERP's auto-match.</b> Matches by rules and shows a green tick. This one's tick is a re-derivation from the books' own figures.</li>
+      <li><b>Not a ledger and not an ERP.</b> It posts nothing. It is not accounting advice and files nothing.</li></ul>
+      <h3>Risks, answered straight</h3>
+      <ul><li><b>Is it proven on real ledgers?</b> No. Every case so far is synthetic. The check is real, the data is made. A shadow run is the first real test.</li>
+      <li><b>Can the check be wrong?</b> Yes. It encodes the rules written in the claims: if your rules differ, the check is the thing to change, with your controller.</li>
+      <li><b>What does it miss?</b> A duplicate posting inside the last five days of the month, which looks like a cheque not yet cleared. No balance check can tell, and a person should look at timing items.</li>
+      <li><b>Will the loop make it worse?</b> The rules say a rewrite is kept only if the check scores it better and four controls agree, and the ten nights test that it never ships a wrong claim while improving. The nights are on this page.</li>
+      <li><b>What if the loop stalls?</b> A night that changes nothing raises an alarm and is shown here as one. It is never reported as ok.</li>
+      <li><b>Has it been audited by someone else?</b> No.</li>
+      <li><b>Who decides when R1 is a result?</b> Simon Gant. The tenth night does not seal it.</li></ul>
+      <h3>The case for the board</h3>
+      <p>The risk in reconciliation is a confident wrong answer, and a check that costs nothing removes it for what the check can see. The learning claim is the upside, and it is being tested in public, one night at a time, with its failures kept in red. Waiting for ten nights costs nothing; acting on a result before it exists would.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Self-Optimizing Harness</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a> · <a href="https://github.com/sjgant80-hub/self-optimizing-harness">source and records ↗</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// vendor/organs/grounder/genesis.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const GENESIS = (() => {
+// genesis.mjs — the seed's own law: what the genome says, the skill and its checker, the vote, the anchor, and the
+// judge. Pure and total: no clock, no I/O, no model. The trainer (py/genesis_seed.py) reads the problems this file
+// makes (tasks.json); the judge re-reads every reply the models gave and works out every number again, here, in CI
+// and in a visitor's browser.
+
+// ── one deterministic random stream from a seed (xmur3 → mulberry32) ──
+function hash32(s) {
+  let h = 1779033703 ^ String(s).length;
+  for (const ch of String(s)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
+  h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function stream(seed) {
+  let a = hash32(seed);
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ── the genome: read it, or say exactly what is wrong with it ──
+const ARMS = ['cousins', 'clones', 'cousins+anchor', 'more steps, no new answers'];
+function readGenome(g) {
+  const wrong = [];
+  const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  if (!g || typeof g !== 'object') return { ok: false, wrong: ['the genome is not an object'] };
+  if (!int(g.dot, 1, 2 ** 31)) wrong.push('dot must be a whole number from 1');
+  const s = g.skill || {}, l = g.loop || {};
+  if (s.kind !== 'add') wrong.push('the only skill is add');
+  if (!int(s.max, 9, 999)) wrong.push('skill.max must be 9..999');
+  for (const k of ['labelled', 'pool', 'heldOut']) if (!int(s[k], 1, 1e6)) wrong.push(`skill.${k} must be a whole number from 1`);
+  if (s.write !== undefined && s.write !== 'plain' && s.write !== 'backwards') wrong.push("skill.write must be 'plain' or 'backwards'");
+  if (wrong.length === 0 && s.labelled + s.pool + s.heldOut > (s.max + 1) ** 2) wrong.push('more problems asked for than there are sums');
+  if (!int(l.cousins, 2, 16)) wrong.push('loop.cousins must be 2..16');
+  if (!int(l.quorum, 1, 16) || l.quorum > l.cousins) wrong.push('loop.quorum must be 1..cousins');
+  if (!int(l.rounds, 1, 32)) wrong.push('loop.rounds must be 1..32');
+  if (typeof l.anchor !== 'number' || !(l.anchor >= 0 && l.anchor <= 1)) wrong.push('loop.anchor must be a share from 0 to 1');
+  if (!Array.isArray(l.arms) || l.arms.join('|') !== ARMS.join('|')) wrong.push('loop.arms must be the four arms, in order');
+  return wrong.length ? { ok: false, wrong } : { ok: true, wrong: [] };
+}
+
+// ── the skill: every sum a+b with a, b in 0..max, dealt once into three sets that never meet ──
+function problems(g) {
+  const max = g.skill.max, all = [];
+  for (let a = 0; a <= max; a++) for (let b = 0; b <= max; b++) all.push([a, b]);
+  const r = stream(`${g.dot}:skill`);
+  for (let i = all.length - 1; i; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const { labelled, pool, heldOut } = g.skill;
+  return { labelled: all.slice(0, labelled), pool: all.slice(labelled, labelled + pool), heldOut: all.slice(labelled + pool, labelled + pool + heldOut) };
+}
+// ── how a sum is written: the genome's skill.write says it.
+//    'plain'      84+22=106   (the first practice run, dot 101: no field means plain)
+//    'backwards'  84+22=601   both numbers padded to one width, the answer padded and written units first
+//    Practice 101 is why: written plainly, the first digit a model must write hangs on a carry it has not worked out
+//    yet; written backwards, each digit needs only the question and the digits already written. ──
+const form = (g) => (g.skill.write === 'backwards' ? 'backwards' : 'plain');
+const pad = (n, w) => String(n).padStart(w, '0');
+const turn = (s) => s.split('').reverse().join('');
+// want(g, p) → the answer exactly as a right reply writes it
+const want = (g, [a, b]) => (form(g) === 'plain' ? String(a + b) : turn(pad(a + b, String(2 * g.skill.max).length)));
+const prompt = (g, [a, b]) => {
+  const w = String(g.skill.max).length;
+  return form(g) === 'plain' ? `${a}+${b}=` : `${pad(a, w)}+${pad(b, w)}=`;
+};
+const line = (g, p) => `${prompt(g, p)}${want(g, p)}\n`;
+// plainly(g, answer) → an answer as a person reads it: the backwards form turned round, its padding dropped
+const plainly = (g, answer) => (typeof answer !== 'string' || form(g) === 'plain' ? answer : turn(answer).replace(/^0+(?=[0-9])/, ''));
+
+// read(reply) → the answer a model wrote after "=": the digits up to the first newline, or null if it wrote anything else
+function read(reply) {
+  if (typeof reply !== 'string') return null;
+  const first = reply.split('\n')[0];
+  return /^[0-9]{1,4}$/.test(first) ? first : null;
+}
+// right(g, p, reply) → the model wrote the answer exactly as the genome's form writes it (plain: no leading zero)
+const right = (g, p, reply) => read(reply) === want(g, p);
+
+// ── the vote: an answer is kept when at least `quorum` of the models wrote that same well-formed answer.
+//    The most-written answer wins; on a tie, the one the earliest model wrote. ──
+function vote(replies, quorum) {
+  const n = new Map();
+  for (const r of Array.isArray(replies) ? replies : []) { const x = read(r); if (x !== null) n.set(x, (n.get(x) || 0) + 1); }
+  let answer = null, count = 0;
+  for (const [x, c] of n) if (c > count) { answer = x; count = c; }
+  return { answer, count, kept: answer !== null && count >= quorum };
+}
+
+// ── the anchor: on a share of the pool, picked by the dot and nobody else, code checks a kept answer and drops it if
+//    wrong. The share is counted in ten-thousandths: sum i is picked when its hash, mod 10,000, is under share·10,000. ──
+const anchored = (g, i) => hash32(`${g.dot}:anchor:${i}`) % 10000 < Math.round(g.loop.anchor * 10000);
+
+// the seeds of the cousins: one per cousin, from the dot
+const cousinSeeds = (g) => Array.from({ length: g.loop.cousins }, (_, i) => hash32(`${g.dot}:cousin:${i}`));
+
+// tasks(g) → what the trainer reads: the problems as prompts and lines, the anchor's picks, the cousins' seeds
+function tasks(g) {
+  const p = problems(g);
+  return {
+    v: 'genesis-seed/tasks/1', dot: g.dot,
+    labelled: p.labelled.map((x) => line(g, x)), pool: p.pool.map((x) => prompt(g, x)), heldOut: p.heldOut.map((x) => prompt(g, x)),
+    anchored: p.pool.map((_, i) => anchored(g, i)), cousinSeeds: cousinSeeds(g),
+  };
+}
+
+// ── the sign test: luck alone gives at least `wins` of `wins + losses` this often (one-sided) ──
+function signTest(wins, losses) {
+  const n = wins + losses;
+  if (!Number.isInteger(wins) || !Number.isInteger(losses) || Math.min(wins, losses) < 0) return 1;
+  let t = 0, c = 1;
+  for (let k = 0; k <= n; k++) { if (k >= wins) t += c; c = (c * (n - k)) / (k + 1); }
+  return t / 2 ** n;
+}
+return { hash32, stream, readGenome, problems, form, want, prompt, line, plainly, read, right, vote, anchored, cousinSeeds, tasks, signTest };
+})();
+
+// vendor/organs/grounder/checker.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CHECKER = (() => {
+// checker.mjs — the external oracle: code's own answer to each sum, worked out from the genome's law, never from any
+// model. It answers only on the GROUNDING slice (the pool sums the gate checks). The held-out sums are the test: the
+// oracle refuses to be asked about them, so grounding can never leak into the measure (the DSI-bridge guard: train,
+// ground and test are three slices that never meet).
+//   oracle(genome)              → { size, answer(slice, i), check(slice, i, reply) }
+//        answer: the checked answer for pool sum i, or null when the slice is not 'pool' or i is not one of its sums
+//        check:  true when the reply writes that answer, false when it does not, null when the oracle was not allowed
+// Pure and total.
+const { problems, want, read } = GENESIS;
+
+const GROUNDING = 'pool';
+
+function oracle(genome) {
+  const answers = problems(genome).pool.map((p) => want(genome, p));
+  const answer = (slice, i) => (slice === GROUNDING && Number.isInteger(i) && i >= 0 && i < answers.length ? answers[i] : null);
+  const check = (slice, i, reply) => { const a = answer(slice, i); return a === null ? null : read(reply) === a; };
+  return { size: answers.length, answer, check };
+}
+return { GROUNDING, oracle };
+})();
+
+// vendor/organs/cycleguard/kernel.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CYCLEGUARD = (() => {
+// kernel.mjs
+// CycleGuard: pure functions for detecting cycles in a directed graph
+// via Kahn's algorithm. No I/O, no throwing — bad input returns
+// { ok:false, why:... }.
+
+function isValidNodeValue(n) {
+  if (typeof n === 'string') return true;
+  if (typeof n === 'number' && Number.isFinite(n)) return true;
+  return false;
+}
+
+/**
+ * cycleGuard(nodes, edges)
+ * nodes: array of unique strings/finite numbers
+ * edges: array of [from, to] pairs, both endpoints must be in nodes
+ *
+ * Returns on success:
+ *   { ok:true, isDAG:true,  order: [...] }        — a valid topological order
+ *   { ok:true, isDAG:false, cycleNodes: [...] }    — nodes that Kahn's algorithm
+ *                                                     could never reduce to
+ *                                                     in-degree 0 (i.e. the set
+ *                                                     stuck in / behind a cycle)
+ * Returns on bad input:
+ *   { ok:false, why: '<reason>' }
+ */
+function cycleGuard(nodes, edges) {
+  try {
+    if (!Array.isArray(nodes)) {
+      return { ok: false, why: 'nodes must be an array' };
+    }
+    if (!Array.isArray(edges)) {
+      return { ok: false, why: 'edges must be an array' };
+    }
+    for (const n of nodes) {
+      if (!isValidNodeValue(n)) {
+        return { ok: false, why: 'invalid node value' };
+      }
+    }
+    const nodeSet = new Set(nodes);
+    if (nodeSet.size !== nodes.length) {
+      return { ok: false, why: 'duplicate node in nodes list' };
+    }
+    for (const edge of edges) {
+      if (!Array.isArray(edge) || edge.length !== 2) {
+        return { ok: false, why: 'edge must be a 2-element array' };
+      }
+      const [u, v] = edge;
+      if (!nodeSet.has(u)) {
+        return { ok: false, why: `edge references unknown node: ${String(u)}` };
+      }
+      if (!nodeSet.has(v)) {
+        return { ok: false, why: `edge references unknown node: ${String(v)}` };
+      }
+    }
+
+    // Build adjacency list and in-degree map, preserving insertion order
+    // (Map iteration order follows insertion order) so results are
+    // deterministic given the same nodes/edges order.
+    const adjacency = new Map();
+    const inDegree = new Map();
+    for (const n of nodes) {
+      adjacency.set(n, []);
+      inDegree.set(n, 0);
+    }
+    for (const [u, v] of edges) {
+      adjacency.get(u).push(v);
+      inDegree.set(v, inDegree.get(v) + 1);
+    }
+
+    const queue = nodes.filter((n) => inDegree.get(n) === 0);
+    const order = [];
+
+    while (queue.length > 0) {
+      const u = queue.shift();
+      order.push(u);
+      for (const v of adjacency.get(u)) {
+        const next = inDegree.get(v) - 1;
+        inDegree.set(v, next);
+        if (next === 0) {
+          queue.push(v);
+        }
+      }
+    }
+
+    if (order.length === nodes.length) {
+      return { ok: true, isDAG: true, order };
+    }
+
+    const orderedSet = new Set(order);
+    const cycleNodes = nodes.filter((n) => !orderedSet.has(n));
+    return { ok: true, isDAG: false, cycleNodes };
+  } catch (e) {
+    return { ok: false, why: e instanceof Error ? e.message : 'unknown error' };
+  }
+}
+
+/**
+ * orbitGuard(passes, opts)
+ * Did an iterated piece of work really get better, or did it go round in a circle?
+ * It judges each pass by the STATE it left behind (a fingerprint: a hash, a file
+ * digest, a test-result string) and the SCORE it measured, never by what the pass
+ * said it intended. Two passes with different intents that leave the same state
+ * are the same place.
+ *
+ * passes: array (1..10000) of { state: string | finite number, score: finite number }
+ * opts.minGain: finite number >= 0 (default 0). A gain must be strictly above it.
+ *
+ * Each pass after the first is one of:
+ *   'orbit'   — its state was already visited (it came back to an earlier place)
+ *   'spiral'  — a new state whose score beats the best so far by more than minGain
+ *   'stall'   — a new state, but the score moved no more than minGain either way
+ *   'regress' — a new state whose score fell more than minGain below the best
+ * Returns { ok:true, verdict, landed, steps, best, cycleStates } or { ok:false, why }.
+ * verdict is the last pass's kind ('start' when there is one pass); landed is
+ * verdict === 'spiral'. cycleStates are the states trapped in a loop of the
+ * state-transition graph, found by cycleGuard.
+ */
+function orbitGuard(passes, opts) {
+  try {
+    if (!Array.isArray(passes)) return { ok: false, why: 'passes must be an array' };
+    if (passes.length < 1) return { ok: false, why: 'need at least one pass' };
+    if (passes.length > 10000) return { ok: false, why: 'too many passes' };
+    let minGain = 0;
+    if (opts !== undefined && opts !== null) {
+      if (typeof opts !== 'object') return { ok: false, why: 'opts must be an object' };
+      if (opts.minGain !== undefined) {
+        if (typeof opts.minGain !== 'number' || !Number.isFinite(opts.minGain) || opts.minGain < 0) {
+          return { ok: false, why: 'minGain must be a finite number >= 0' };
+        }
+        minGain = opts.minGain;
+      }
+    }
+    for (const p of passes) {
+      if (p === null || typeof p !== 'object') return { ok: false, why: 'each pass must be an object' };
+      if (!isValidNodeValue(p.state)) return { ok: false, why: 'pass state must be a string or finite number' };
+      if (typeof p.score !== 'number' || !Number.isFinite(p.score)) {
+        return { ok: false, why: 'pass score must be a finite number' };
+      }
+    }
+
+    const firstSeen = new Map();
+    firstSeen.set(passes[0].state, 0);
+    let bestI = 0;
+    const steps = [];
+    for (let i = 1; i < passes.length; i++) {
+      const { state, score } = passes[i];
+      const best = passes[bestI].score;
+      const gain = score - best;
+      let kind;
+      let sameAs = null;
+      if (firstSeen.has(state)) {
+        kind = 'orbit';
+        sameAs = firstSeen.get(state);
+      } else {
+        firstSeen.set(state, i);
+        if (gain > minGain) kind = 'spiral';
+        else if (gain < -minGain) kind = 'regress';
+        else kind = 'stall';
+      }
+      steps.push({ i, kind, gain, sameAs });
+      if (kind === 'spiral') bestI = i;
+    }
+
+    const states = [...firstSeen.keys()];
+    const edges = [];
+    for (let i = 1; i < passes.length; i++) edges.push([passes[i - 1].state, passes[i].state]);
+    const g = cycleGuard(states, edges);
+    const cycleStates = g.isDAG ? [] : g.cycleNodes;
+
+    const verdict = steps.length === 0 ? 'start' : steps[steps.length - 1].kind;
+    return {
+      ok: true,
+      verdict,
+      landed: verdict === 'spiral',
+      steps,
+      best: { i: bestI, score: passes[bestI].score },
+      cycleStates,
+    };
+  } catch (e) {
+    return { ok: false, why: e instanceof Error ? e.message : 'unknown error' };
+  }
+}
+return { cycleGuard, orbitGuard };
+})();
+
+// src/ledger.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const LEDGER = (() => {
+// ledger.mjs — the ground the harness is held to: does the reconciliation balance, worked out from the case's own
+// printed figures and never from the harness. It is the finance vertical's oracle, in the contract of the estate's
+// external grounder (vendor/organs/grounder): it answers only on the grounding slice, and a held-out slice gets null.
+//
+// THE LAW OF A CASE. A line is explained only one of three ways; anything else is an exception:
+//   matched       a bank line and book entries of exactly equal pence (one bank line, one or several entries of its
+//                 sign), dated at most MAX_LAG days apart; every line used once only
+//   bank-only     a bank line coded FEE or INT that the book has not posted yet
+//   outstanding   a book entry with no bank line, dated within the last TIMING days of the period (timing, not error)
+// The statement must foot (opening + its lines = its printed closing), the book must foot, and the two openings agree.
+// These constants are the grounder's own: no plan the loop writes can move them.
+//
+//   groundAmount(raw)        a bank line's raw string in pence, in any of five statement styles; null for anything else
+//   dayNum(s)                a real calendar day 'YYYY-MM-DD' as a whole day number, or null
+//   check(c, report)         { ok, reasons, diff } for a harness report against case c; diff is the reconciliation's
+//                            own difference (book + bank-only against bank + outstanding), 0 whenever ok
+//   oracle(cases)            { size, answer, check } in the organ's contract (checker.mjs): slice 'pool' only
+// Pure and total: garbage in is refused with a reason, never a throw.
+const { GROUNDING } = CHECKER;
+
+const MAX_LAG = 5, TIMING = 5, BANK_ONLY = Object.freeze(['FEE', 'INT']);
+
+// the five ways a bank writes an amount; a string matches exactly one of them or none
+const WHOLE = '(\\d{1,3}(?:,\\d{3})+|\\d+)', CENTS = '\\.(\\d{2})', EU = '(\\d{1,3}(?:\\.\\d{3})+|\\d+),(\\d{2})';
+const STYLES = [
+  [new RegExp(`^(-?)${WHOLE}${CENTS}$`), (m) => m[1] === '-', 2],
+  [new RegExp(`^\\(${WHOLE}${CENTS}\\)$`), () => true, 1],
+  [new RegExp(`^${WHOLE}${CENTS}-$`), () => true, 1],
+  [new RegExp(`^${WHOLE}${CENTS} (CR|DR)$`), (m) => m[3] === 'DR', 1],
+  [new RegExp(`^(-?)${EU}$`), (m) => m[1] === '-', 2],
+];
+function groundAmount(raw) {
+  for (const [re, neg, at] of STYLES) {
+    const m = typeof raw === 'string' ? re.exec(raw) : null;
+    if (m) return 0 + (neg(m) ? -1 : 1) * (Number(m[at].replace(/\D/g, '')) * 100 + Number(m[at + 1]));
+  }
+  return null;
+}
+
+function dayNum(s) {
+  const ms = typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(`${s}T00:00:00Z`) : NaN;
+  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(s) ? ms / 86400000 : null;
+}
+
+const list = (x) => (Array.isArray(x) ? x : []);
+const sum = (xs) => xs.reduce((a, x) => a + x, 0);
+
+function judge(c, r) {
+  const lines = c.bank.lines, entries = c.book.entries, end = dayNum(c.period.end);
+  const bank = new Map(lines.map((l) => [l.id, { p: groundAmount(l.amount), d: dayNum(l.date), code: l.code }]));
+  const book = new Map(entries.map((e) => [e.id, { p: e.amount, d: dayNum(e.date) }]));
+  const balances = [c.bank.opening, c.bank.closing, c.book.opening, c.book.closing];
+  const unreadable = bank.size !== lines.length || book.size !== entries.length || end === null || !balances.every(Number.isSafeInteger)
+    || [...bank.values()].some((x) => x.p === null || x.d === null) || [...book.values()].some((x) => !Number.isSafeInteger(x.p) || x.d === null);
+  if (unreadable) return { ok: false, reasons: ['unreadable'], diff: null };
+  const why = [];
+  if (c.bank.opening + sum([...bank.values()].map((x) => x.p)) !== c.bank.closing) why.push('bank-misfoot');
+  if (c.book.opening + sum([...book.values()].map((x) => x.p)) !== c.book.closing) why.push('book-misfoot');
+  if (c.bank.opening !== c.book.opening) why.push('opening-differs');
+  if (![...bank].every(([id, x]) => Object.hasOwn(r.amounts, id) && r.amounts[id] === x.p)) why.push('amount-claimed');
+  const usedBank = new Set(), usedBook = new Set();
+  const use = (set, m, id) => { if (!m.has(id)) why.push('unknown-line'); else if (set.has(id)) why.push('line-reused'); set.add(id); return m.get(id); };
+  for (const p of r.pairs) {
+    const b = list(p.bank).map((id) => use(usedBank, bank, id)), k = list(p.book).map((id) => use(usedBook, book, id));
+    if (b.length !== 1 || k.length < 1) why.push('pair-shape');
+    if (b.length === 1 && k.length >= 1 && ![...b, ...k].includes(undefined)) {
+      if (sum(k.map((x) => x.p)) !== b[0].p) why.push('pair-unequal');
+      if (k.some((x) => Math.abs(x.d - b[0].d) > MAX_LAG)) why.push('pair-lag');
+      if (k.some((x) => x.p * b[0].p <= 0)) why.push('pair-sign');
+    }
+  }
+  let bankOnly = 0, outstanding = 0;
+  for (const id of r.bankOnly) {
+    const x = use(usedBank, bank, id);
+    if (x) { bankOnly += x.p; if (!BANK_ONLY.includes(x.code)) why.push('bank-only-code'); }
+  }
+  for (const id of r.outstanding) {
+    const x = use(usedBook, book, id);
+    if (x) { outstanding += x.p; if (end - x.d < 0 || end - x.d > TIMING) why.push('outstanding-late'); }
+  }
+  if ([...bank.keys()].some((id) => !usedBank.has(id))) why.push('bank-uncovered');
+  if ([...book.keys()].some((id) => !usedBook.has(id))) why.push('book-uncovered');
+  return { ok: why.length === 0, reasons: [...new Set(why)].sort(), diff: c.book.closing + bankOnly - (c.bank.closing + outstanding) };
+}
+
+function check(c, report) {
+  try {
+    const r = { amounts: report.amounts, pairs: list(report.pairs), bankOnly: list(report.bankOnly), outstanding: list(report.outstanding) };
+    return judge(c, r);
+  } catch {
+    return { ok: false, reasons: ['unreadable'], diff: null };
+  }
+}
+
+// the bank's closing balance as the ground reads it (opening + its lines), or null when a line cannot be read
+const closingOf = (c) => {
+  try {
+    const ps = c.bank.lines.map((l) => groundAmount(l.amount));
+    return ps.includes(null) ? null : String(c.bank.opening + sum(ps));
+  } catch { return null; }
+};
+
+function oracle(cases) {
+  const cs = list(cases);
+  const inSlice = (slice, i) => slice === GROUNDING && Number.isInteger(i) && i >= 0 && i < cs.length;
+  const verdict = (c, reply) => { try { return check(c, JSON.parse(reply)).ok; } catch { return false; } };
+  return {
+    size: cs.length,
+    answer: (slice, i) => (inSlice(slice, i) ? closingOf(cs[i]) : null),
+    check: (slice, i, reply) => (inSlice(slice, i) ? verdict(cs[i], reply) : null),
+  };
+}
+return { MAX_LAG, groundAmount, dayNum, check, oracle };
+})();
+
+// src/harness.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const HARNESS = (() => {
+// harness.mjs ⚑H1 — the harness: it takes a real case (a bank statement and the company's own ledger), runs the tool
+// calls its PLAN names against that state, and ships a "reconciled" claim only when the external ground (ledger.mjs, in the
+// organ-1 contract) says the reconciliation balances. A claim the ground refuses is HELD for a person, with the reasons.
+// Nothing here can move the ground; the plan is data, and it is the only thing the loop may rewrite (trace-rewrite.mjs).
+//
+// THE PLAN  { v:'harness-plan/1', parse:[rule…], steps:[{tool, …params}…] }   (validatePlan says what is allowed)
+//   parse rules   how a bank's amount string becomes pence: plain paren trail crdr eu. The first rule that reads it wins;
+//                 a string no enabled rule reads is SKIPPED (the naive harness drops what it cannot read, and says so in
+//                 the report's unparsed list, but does not count it as an exception: this is a thing the ground catches)
+//   match         one bank line with one book entry of equal pence, dated within `window` days
+//   batch         one bank line with the sum of 2..max book entries of its sign, within `window` days
+//   codes         unmatched bank lines coded in `accept` are bank-only (a fee or interest the book has not posted)
+//   outstanding   unmatched book entries within the last `window` days of the period are timing items
+//   tolerant      one bank line with one book entry up to `pence` apart: the difference is plugged (unsound on purpose:
+//                 it is what an ungrounded harness ships wrong, and what the ground refuses)
+//
+//   run(c, plan)                     the harness's own report for case c, or null when the plan or the case is unreadable
+//   admitReport(replies, q, i, chk)  the organ's gate rule (grounded-gate.mjs admit) for report text instead of sums:
+//                                    at least q replies agree AND the oracle says right. Parity with the vendored admit is tested.
+//   ship(c, i, plan, orc, grounded)  → { outcome: 'shipped'|'held'|'exceptions', claim, report, reasons }
+//   verdict(result, truth)           'right' | 'wrong' | null: a shipped claim against the planted truth the harness never sees
+//   score(cases, truths, plan, grounded) → the counts of one arm over a set of cases
+// Pure and total.
+const { GROUNDING } = CHECKER;
+const { check: ledgerCheck, oracle } = LEDGER;
+
+const RULE_NAMES = Object.freeze(['plain', 'paren', 'trail', 'crdr', 'eu']);
+const CODES = Object.freeze(['FPI', 'FPO', 'DD', 'CHQ', 'BGC', 'TFR', 'FEE', 'INT']);
+const PLAN_V0 = Object.freeze({
+  v: 'harness-plan/1', parse: ['plain'],
+  steps: [{ tool: 'match', window: 2 }, { tool: 'tolerant', pence: 99 }, { tool: 'codes', accept: ['FEE'] }, { tool: 'outstanding', window: 7 }],
+});
+const RANGES = { match: { window: [0, 7] }, batch: { window: [0, 7], max: [2, 4] }, outstanding: { window: [0, 7] }, tolerant: { pence: [0, 500] }, codes: {} };
+
+function validatePlan(p) {
+  try {
+    const bad = (why) => ({ ok: false, why });
+    if (p.v !== 'harness-plan/1') return bad('version');
+    if (!Array.isArray(p.parse) || p.parse.length < 1 || new Set(p.parse).size !== p.parse.length || !p.parse.every((r) => RULE_NAMES.includes(r))) return bad('parse');
+    if (!Array.isArray(p.steps) || p.steps.length < 1 || new Set(p.steps.map((s) => s.tool)).size !== p.steps.length) return bad('steps');
+    for (const s of p.steps) {
+      if (!Object.hasOwn(RANGES, s.tool)) return bad('tool');
+      const ranges = Object.entries(RANGES[s.tool]), keys = Object.keys(s).filter((k) => k !== 'tool');
+      if (s.tool === 'codes' ? !(keys.length === 1 && Array.isArray(s.accept) && new Set(s.accept).size === s.accept.length && s.accept.every((x) => CODES.includes(x)))
+        : !(keys.length === ranges.length && ranges.every(([k, [lo, hi]]) => Number.isInteger(s[k]) && s[k] >= lo && s[k] <= hi))) return bad('params');
+    }
+    return { ok: true };
+  } catch { return { ok: false, why: 'unreadable' }; }
+}
+
+// a plan as one stable text: keys sorted at every depth
+const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((n) => [n, v[n]])) : v));
+
+const rule = (re, neg) => (s) => { const m = re.exec(s); return m ? 0 + (neg(s) ? -1 : 1) * (Number(m[1].replace(/[.,]/g, '')) * 100 + Number(m[2])) : null; };
+const RULES = {
+  plain: rule(/^-?([\d,]+)\.(\d{2})$/, (s) => s[0] === '-'),
+  paren: rule(/^\(([\d,]+)\.(\d{2})\)$/, () => true),
+  trail: rule(/^([\d,]+)\.(\d{2})-$/, () => true),
+  crdr: rule(/^([\d,]+)\.(\d{2}) (?:CR|DR)$/, (s) => s.endsWith('DR')),
+  eu: rule(/^-?([\d.]+),(\d{2})$/, (s) => s[0] === '-'),
+};
+const parseAmount = (raw, names) => {
+  for (const n of names) { const p = typeof raw === 'string' ? RULES[n](raw) : null; if (p !== null) return p; }
+  return null;
+};
+
+const day = (s) => Date.parse(`${s}T00:00:00Z`) / 86400000;
+const sum = (xs) => xs.reduce((a, x) => a + x, 0);
+const gap = (a, b) => Math.abs(a.d - b.d);
+// the first 2..max of xs (in order, depth first) whose pence add to want
+const subset = (xs, want, max, from = 0, got = []) => {
+  if (got.length >= 2 && sum(got.map((x) => x.p)) === want) return got;
+  if (got.length === max) return null;
+  for (let i = from; i < xs.length; i++) { const r = subset(xs, want, max, i + 1, [...got, xs[i]]); if (r) return r; }
+  return null;
+};
+const near = (xs, l, window) => xs.filter((e) => gap(e, l) <= window && e.p * l.p > 0 && Math.abs(e.p) < Math.abs(l.p)).slice(0, 10);
+
+function run(c, plan) {
+  try {
+    if (!validatePlan(plan).ok) return null;
+    const end = day(c.period.end);
+    const all = c.bank.lines.map((l) => ({ id: l.id, p: parseAmount(l.amount, plan.parse), d: day(l.date), code: l.code, text: l.text, raw: l.amount }));
+    const B = all.filter((x) => x.p !== null), skipped = all.filter((x) => x.p === null);
+    const E = c.book.entries.map((e) => ({ id: e.id, p: e.amount, d: day(e.date), ref: e.ref }));
+    const usedB = new Set(), usedE = new Set(), pairs = [], bankOnly = [], outstanding = [], tolerated = [];
+    const freeB = () => B.filter((x) => !usedB.has(x.id)), freeE = () => E.filter((x) => !usedE.has(x.id));
+    const pair = (l, es) => { usedB.add(l.id); es.forEach((e) => usedE.add(e.id)); pairs.push({ bank: [l.id], book: es.map((e) => e.id) }); };
+    const TOOL = {
+      match: (s) => freeB().forEach((l) => {
+        const rank = (e) => (l.text.includes(e.ref) ? 0 : 1);
+        const e = freeE().filter((x) => x.p === l.p && gap(x, l) <= s.window).sort((a, b) => gap(a, l) - gap(b, l) || rank(a) - rank(b))[0];
+        if (e) pair(l, [e]);
+      }),
+      batch: (s) => freeB().forEach((l) => { const es = subset(near(freeE(), l, s.window), l.p, s.max); if (es) pair(l, es); }),
+      codes: (s) => freeB().forEach((l) => { if (s.accept.includes(l.code)) { usedB.add(l.id); bankOnly.push(l.id); } }),
+      outstanding: (s) => freeE().forEach((e) => { if (end - e.d >= 0 && end - e.d <= s.window) { usedE.add(e.id); outstanding.push(e.id); } }),
+      tolerant: (s) => freeB().forEach((l) => {
+        const e = freeE().find((x) => x.p * l.p > 0 && x.p !== l.p && Math.abs(x.p - l.p) <= s.pence && gap(x, l) <= 5);
+        if (e) { pair(l, [e]); tolerated.push({ bank: l.id, book: e.id, diff: l.p - e.p }); }
+      }),
+    };
+    plan.steps.forEach((s) => TOOL[s.tool](s));
+    const lb = freeB(), le = freeE();
+    const diag = {
+      unparsed: skipped.slice(0, 4).map((x) => x.raw),
+      gaps: lb.flatMap((l) => { const g = le.filter((e) => e.p === l.p).map((e) => gap(e, l)); return g.length ? [Math.min(...g)] : []; }).slice(0, 6),
+      batch: lb.flatMap((l) => { const es = subset(near(le, l, 7), l.p, 4); return es ? [{ k: es.length, gap: Math.max(...es.map((e) => gap(e, l))) }] : []; }).slice(0, 6),
+      codes: lb.map((l) => l.code).slice(0, 6),
+      late: le.map((e) => end - e.d).slice(0, 6),
+    };
+    return {
+      status: lb.length + le.length === 0 ? 'reconciled' : 'exceptions',
+      amounts: Object.fromEntries(B.map((x) => [x.id, x.p])), pairs, bankOnly, outstanding,
+      tolerated, exceptions: [...lb.map((x) => x.id), ...le.map((x) => x.id)], unparsed: skipped.map((x) => x.id), diag,
+    };
+  } catch { return null; }
+}
+
+function admitReport(replies, quorum, i, check) {
+  const n = new Map();
+  for (const r of Array.isArray(replies) ? replies : []) if (typeof r === 'string') n.set(r, (n.get(r) || 0) + 1);
+  let answer = null, count = 0;
+  for (const [x, k] of n) if (k > count) { answer = x; count = k; }
+  const agreed = answer !== null && count >= quorum;
+  const grounded = answer !== null && typeof check === 'function' && check(GROUNDING, i, answer) === true;
+  return { answer, count, agreed, grounded, admitted: agreed && grounded };
+}
+
+function ship(c, i, plan, orc, grounded) {
+  const report = run(c, plan);
+  if (report === null) return { outcome: 'exceptions', claim: 'exceptions', report: null, reasons: ['unreadable'] };
+  if (report.status !== 'reconciled') return { outcome: 'exceptions', claim: 'exceptions', report, reasons: [] };
+  if (!grounded) return { outcome: 'shipped', claim: 'reconciled', report, reasons: [] };
+  const text = JSON.stringify({ amounts: report.amounts, pairs: report.pairs, bankOnly: report.bankOnly, outstanding: report.outstanding });
+  if (admitReport([text], 1, i, orc.check).admitted) return { outcome: 'shipped', claim: 'reconciled', report, reasons: [] };
+  const why = ledgerCheck(c, report).reasons;
+  return { outcome: 'held', claim: 'reconciled', report, reasons: why.length ? why : ['refused'] };
+}
+
+const same = (a, b) => canon([...a].sort()) === canon([...b].sort());
+function verdict(result, truth) {
+  if (result.outcome !== 'shipped') return null;
+  return truth.verdict === 'clean' && same(result.report.bankOnly, truth.bankOnly) && same(result.report.outstanding, truth.outstanding) ? 'right' : 'wrong';
+}
+
+function score(cases, truths, plan, grounded) {
+  const orc = oracle(cases), t = { n: cases.length, shipped: 0, right: 0, wrong: 0, held: 0, exceptions: 0 };
+  cases.forEach((c, i) => {
+    const r = ship(c, i, plan, orc, grounded);
+    if (r.outcome === 'held') t.held++;
+    else if (r.outcome === 'exceptions') t.exceptions++;
+    else { t.shipped++; t[verdict(r, truths[i])]++; }
+  });
+  return t;
+}
+return { RULE_NAMES, CODES, PLAN_V0, validatePlan, canon, parseAmount, run, admitReport, ship, verdict, score };
+})();
+
+// src/trace-rewrite.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TRACE = (() => {
+// trace-rewrite.mjs ⚑R1 — the self-optimizing part. The harness logs a trace for every case it handles (what it claimed, what
+// the ground said, and what it was left holding), and a rewrite of its own tool calls and context rules is proposed ONLY from
+// those traces. The roll engine (vendor/organs/roll) keeps a rewrite only if the ground scores it better and the four controls
+// say yes; CycleGuard (vendor/organs/cycleguard) watches the nights, so a stall alarms instead of reporting "ok".
+//
+// A trace never holds the planted truth: the loop learns from what the ground said, and the truth key is read only by the
+// judges outside it (loop/judges) and by the claims.
+//
+//   traceOf(i, result)           the compact record of one case: { i, claim, outcome, reasons, diag }
+//   mine(traces, plan)           what the traces support: [{ edit, support }], by evidence, from the fit half only (even i)
+//   apply(plan, edit)            the plan with that one edit, or null when it is no valid plan
+//   candidates(plan, traces)     the rewrites the traces support (at least MIN_SUPPORT traces each), strongest first
+//   monitor(history, said)       CycleGuard's verdict on the nights: { status, verdict, forward, caught, counts }; a night the
+//                                loop calls "ok" that is not forward motion is CAUGHT and the status is ALARM. counts tells an
+//                                orbit that stood still (the same plan as the night before: idle) from one that came back to an
+//                                earlier plan after leaving it (circling)
+// Pure and total.
+const { orbitGuard } = CYCLEGUARD;
+const { validatePlan, canon, RULE_NAMES, CODES, parseAmount } = HARNESS;
+
+const MIN_SUPPORT = 2, MONITOR_MIN_GAIN = 0.005, ROLL_MIN_GAIN = 0.003;
+
+const traceOf = (i, result) => ({ i, claim: result.claim, outcome: result.outcome, reasons: result.reasons, diag: result.report ? result.report.diag : null });
+
+const list = (x) => (Array.isArray(x) ? x : []);
+const tracesWith = (fit, pick) => fit.filter((t) => pick(t.diag ?? {}));
+const step = (plan, tool) => plan.steps.find((s) => s.tool === tool);
+const maxOf = (xs) => Math.max(...xs);
+
+function mine(traces, plan) {
+  const fit = list(traces).filter((t) => t && Number.isInteger(t.i) && t.i % 2 === 0), out = [];
+  for (const rule of RULE_NAMES.filter((r) => !plan.parse.includes(r))) {
+    const n = tracesWith(fit, (d) => list(d.unparsed).some((raw) => parseAmount(raw, [rule]) !== null)).length;
+    out.push({ edit: { kind: 'parse', rule }, support: n });
+  }
+  const match = step(plan, 'match');
+  for (let g = match ? match.window + 1 : 8; g <= 5; g++) {
+    out.push({ edit: { kind: 'window', value: g }, support: tracesWith(fit, (d) => list(d.gaps).some((x) => x > match.window && x <= g)).length });
+  }
+  if (!step(plan, 'batch')) {
+    const ev = tracesWith(fit, (d) => list(d.batch).length > 0), all = ev.flatMap((t) => list(t.diag.batch));
+    out.push({ edit: { kind: 'batch', window: all.length ? Math.min(5, maxOf(all.map((b) => b.gap))) : 0, max: all.length ? Math.min(4, maxOf(all.map((b) => b.k))) : 2 }, support: ev.length });
+  }
+  const codes = step(plan, 'codes');
+  for (const code of CODES.filter((c) => codes && !codes.accept.includes(c))) {
+    out.push({ edit: { kind: 'accept', code }, support: tracesWith(fit, (d) => list(d.codes).includes(code)).length });
+  }
+  const out7 = step(plan, 'outstanding');
+  if (out7) {
+    const ev = tracesWith(fit, (d) => list(d.late).some((x) => x > out7.window));
+    out.push({ edit: { kind: 'outstanding', value: Math.min(7, ev.length ? maxOf(ev.flatMap((t) => t.diag.late)) : 0) }, support: ev.length });
+  }
+  return out;
+}
+
+function apply(plan, edit) {
+  try {
+    const p = JSON.parse(JSON.stringify(plan)), at = (tool) => p.steps.find((s) => s.tool === tool);
+    if (edit.kind === 'parse') p.parse.push(edit.rule);
+    else if (edit.kind === 'window') at('match').window = edit.value;
+    else if (edit.kind === 'batch') p.steps.splice(p.steps.findIndex((s) => s.tool === 'match') + 1, 0, { tool: 'batch', window: edit.window, max: edit.max });
+    else if (edit.kind === 'accept') at('codes').accept.push(edit.code);
+    else if (edit.kind === 'outstanding') at('outstanding').window = edit.value;
+    else return null;
+    return validatePlan(p).ok ? p : null;
+  } catch { return null; }
+}
+
+function candidates(plan, traces) {
+  const seen = new Set([canon(plan)]), out = [];
+  const ranked = mine(traces, plan).filter((m) => m.support >= MIN_SUPPORT).sort((a, b) => b.support - a.support || canon(a.edit).localeCompare(canon(b.edit)));
+  for (const m of ranked) {
+    const next = apply(plan, m.edit);
+    if (next !== null && !seen.has(canon(next))) { seen.add(canon(next)); out.push({ edit: m.edit, support: m.support, plan: next }); }
+  }
+  return out;
+}
+
+function monitor(history, said) {
+  const g = orbitGuard(history, { minGain: MONITOR_MIN_GAIN });
+  if (!g.ok) return { status: 'ALARM:unreadable', verdict: 'unreadable', forward: false, caught: said === 'ok', counts: { spiral: 0, orbit: 0, idle: 0, circling: 0, stall: 0, regress: 0 } };
+  const counts = Object.fromEntries(['spiral', 'orbit', 'stall', 'regress'].map((k) => [k, g.steps.filter((s) => s.kind === k).length]));
+  counts.idle = g.steps.filter((s) => s.kind === 'orbit' && history[s.i].state === history[s.i - 1].state).length;
+  counts.circling = counts.orbit - counts.idle;
+  const forward = g.verdict === 'spiral' || g.verdict === 'start';
+  return { status: forward ? 'ok' : `ALARM:${g.verdict}`, verdict: g.verdict, forward, caught: said === 'ok' && !forward, counts };
+}
+return { MIN_SUPPORT, traceOf, mine, apply, candidates, monitor };
+})();
+
+// src/nights.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const NIGHTS = (() => {
+// nights.mjs — one night's record, and what CycleGuard is shown of the nights so far. A night's record holds numbers and ids only.
+//   share(t)                      the share of a score's cases that were shipped right: right / n
+//   trail(nights)                 the passes CycleGuard judges: the starting plan on the probe, then each night's plan on the probe
+//   frozenTrail(nights)           the same for the arm that never rewrites: one state, one score, every night "ran ok"
+//   nightRecord(parts)            the record of night k, with every field named
+// Pure and total.
+const share = (t) => (t && t.n > 0 ? t.right / t.n : 0);
+
+function trail(nights) {
+  const first = nights[0];
+  return [{ state: first.plan.before, score: first.probe.frozen }, ...nights.map((x) => ({ state: x.plan.after, score: x.probe.loop }))];
+}
+
+const frozenTrail = (nights) => [{ state: nights[0].plan.before, score: nights[0].probe.frozen }, ...nights.map((x) => ({ state: nights[0].plan.before, score: x.probe.frozen }))];
+
+function nightRecord(p) {
+  return {
+    v: 'harness-night/1', k: p.k, date: p.date, seed: p.seed,
+    fresh: { n: p.fresh.n, loop: p.fresh.loop, frozen: p.fresh.frozen, ungrounded: p.fresh.ungrounded },
+    probe: { n: p.probe.n, loop: p.probe.loop, frozen: p.probe.frozen, loopWrong: p.probe.loopWrong },
+    plan: { before: p.plan.before, after: p.plan.after },
+    roll: p.roll, monitor: p.monitor, liar: p.liar, said: p.said,
+  };
+}
+return { share, trail, frozenTrail, nightRecord };
+})();
+
+// src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CLAIMS = (() => {
+// claims.mjs — this build's claims, each a verdict worked out from a recorded run and nothing else. A claim with no run behind
+// it is PENDING (pass: null): never passed, never failed, by default. The bars here are the bars in CLAIMS.md, written and sealed
+// BEFORE the runs; no bar is moved after a run, and a claim that fails stays on the page, failed.
+//
+//   CLAIMS                the claims, each with its bar in words and the test that rules on its part
+//   verdicts(run)         → [{ id, name, bar, pass, result }]; run = { h1, r1 }: h1 the record src/run.mjs makes, r1 the list of
+//                         nightly records (src/nights.mjs), one per night, oldest first
+//   receipts(run)         → the page's receipts: [{ was, now, label }]
+//   r1State(nights)       → { done, total, toGo }: how far the sealed multi-run has got
+// Pure and total: garbage in gives pending or failed, never a throw.
+const { share, trail, frozenTrail } = NIGHTS;
+const { monitor } = TRACE;
+
+const H1_FLOOR = 0.2, H1_CONTROL = 3;
+const N = 10, GAIN = 0.15, PAIRED = 0.1, SPIRALS = 3, CAUGHT = 8, NO_GAIN = 0.15, LAST = 3;
+
+// a bar compared as numbers that were worked out from shares: the last digit of a float is not a verdict
+const q = (x) => Math.round(x * 1e6), atLeast = (x, bar) => q(x) >= q(bar), below = (x, bar) => q(x) < q(bar);
+const get = (o, k) => { try { return o[k]; } catch { return undefined; } };
+const count = (v) => (Number.isInteger(v) ? Math.max(v, 0) : 0);
+const list = (x) => (Array.isArray(x) ? x : []);
+const mean = (xs) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 0);
+const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+const sgn = (x) => (x >= 0 ? '+' : '−') + f2(Math.abs(x));
+const pct = (a, b) => (b > 0 ? Math.round((1000 * a) / b) / 10 : 0);
+
+const h1 = (run) => {
+  const g = get(run, 'grounded'), u = get(run, 'ungrounded'), c = get(run, 'corpus');
+  const clean = count(get(c, 'clean')), right = count(get(g, 'right')), wrong = count(get(g, 'wrong')), uwrong = count(get(u, 'wrong'));
+  const pass = wrong === 0 && count(get(g, 'shipped')) >= 1 && atLeast(right, H1_FLOOR * clean) && uwrong >= H1_CONTROL && count(get(run, 'heldWithoutReason')) === 0 && count(get(g, 'n')) === count(get(c, 'n'));
+  return { pass, result: `${wrong} confident-wrong shipped by the grounded harness (${count(get(g, 'shipped'))} shipped, ${count(get(g, 'held'))} held for a person, ${count(get(g, 'exceptions'))} escalated by the harness itself, of ${count(get(c, 'n'))} cases, ${count(get(c, 'flawed'))} with planted errors); ${right} of ${clean} clean cases completed (${pct(right, clean)}%); control: the same harness with no ground shipped ${uwrong} wrong` };
+};
+
+function r1State(nights) {
+  const done = Math.min(list(nights).length, N);
+  return { done, total: N, toGo: N - done };
+}
+
+const r1 = (nights) => {
+  const ns = list(nights).slice(0, N), { done, toGo } = r1State(nights);
+  if (done < N) return { pass: null, result: `running: ${done} of ${N} nights done, ${toGo} to go` };
+  const lastN = ns.slice(-LAST), firstN = ns.slice(0, LAST);
+  const gain = get(get(ns[N - 1], 'probe'), 'loop') - get(get(ns[0], 'probe'), 'frozen');
+  const paired = mean(lastN.map((x) => share(get(get(x, 'fresh'), 'loop')) - share(get(get(x, 'fresh'), 'frozen'))));
+  const m = monitor(trail(ns), 'ok'), counts = m.counts;
+  const wrong = ns.reduce((a, x) => a + count(get(get(get(x, 'fresh'), 'loop'), 'wrong')) + count(get(get(x, 'probe'), 'loopWrong')), 0);
+  const caught = ns.slice(1).filter((x) => get(get(x, 'liar'), 'caught') === true && get(get(x, 'liar'), 'said') === 'ok').length;
+  const frozenFlat = frozenTrail(ns).every((p) => p.score === ns[0].probe.frozen);
+  const frozenMove = mean(lastN.map((x) => share(get(get(x, 'fresh'), 'frozen')))) - mean(firstN.map((x) => share(get(get(x, 'fresh'), 'frozen'))));
+  const ungrounded = ns.reduce((a, x) => a + count(get(get(get(x, 'fresh'), 'ungrounded'), 'wrong')), 0);
+  const verified = ns.filter((x) => get(get(x, 'roll'), 'verified') === true).length;
+  const whole = ns.every((x, i) => get(x, 'k') === i + 1) && new Set(ns.map((x) => get(x, 'date'))).size === N;
+  const pass = atLeast(gain, GAIN) && atLeast(paired, PAIRED) && counts.spiral >= SPIRALS && counts.circling === 0 && counts.regress === 0 && wrong === 0 && caught >= CAUGHT
+    && frozenFlat && below(frozenMove, NO_GAIN) && ungrounded >= 1 && verified === N && whole;
+  return { pass, result: `probe ${f2(get(get(ns[0], 'probe'), 'frozen'))} → ${f2(get(get(ns[N - 1], 'probe'), 'loop'))} (${sgn(gain)}, bar ${sgn(GAIN)}) · paired on fresh cases, last ${LAST} nights ${sgn(paired)} (bar ${sgn(PAIRED)}) · CycleGuard ${counts.spiral} spirals, ${counts.idle} idle nights, ${counts.circling} circling, ${counts.regress} regress, ${counts.stall} stalls (bar ≥${SPIRALS} spirals, 0 circling, 0 regress) · wrong claims shipped by the loop ${wrong} (bar 0) · a stalled arm saying "ran ok" caught on ${caught} of ${N - 1} nights (bar ≥${CAUGHT}) · the arm that never rewrites ${sgn(frozenMove)} (bar < ${sgn(NO_GAIN)}), probe ${frozenFlat ? 'flat' : 'moved'} · the ungrounded control shipped ${ungrounded} wrong (bar ≥1) · ${verified} of ${N} nightly ledgers verify${whole ? '' : ' · the nights are not N distinct dates in order'}` };
+};
+
+const CLAIMS = [
+  { id: 'H1', part: 'h1', name: 'It reconciles real state and ships nothing the ledger\'s own books refuse', test: h1,
+    bar: `on a blind corpus of synthetic ledgers with planted errors (hashes committed before any run): zero confident-wrong results shipped, at least ${H1_FLOOR * 100}% of the clean cases completed, every case held back carries the reason. Control: the same harness with no ground ships at least ${H1_CONTROL} wrong results` },
+  { id: 'R1', part: 'r1', name: 'It rewrites its own tool calls from its checked traces, and an honest monitor watches', test: r1, waits: `running: sealed with ${N} nights; its verdict waits for Simon's seal`,
+    bar: `over ${N} nights, one run a night, fresh synthetic ledgers each night: the probe score the loop never sees rises by at least ${GAIN}; the loop beats the arm that never rewrites by at least ${PAIRED} on fresh cases over the last ${LAST} nights; CycleGuard shows at least ${SPIRALS} spirals, no circling back to an earlier plan, no regress; no wrong claim is ever shipped. Controls: the arm that never rewrites does not improve, and a loop that says "ran ok" while stalled is caught on at least ${CAUGHT} of ${N - 1} nights` },
+];
+
+function verdicts(run) {
+  return CLAIMS.map((c) => {
+    const part = get(run, c.part);
+    if (part === null || part === undefined || typeof part !== 'object') return { id: c.id, name: c.name, bar: c.bar, pass: null, result: c.waits ?? 'the run has not been made' };
+    let r;
+    try { r = c.test(part); } catch { r = { pass: false, result: 'the record cannot be read' }; }
+    return { id: c.id, name: c.name, bar: c.bar, pass: r.pass, result: r.result };
+  });
+}
+
+function receipts(run) {
+  const out = [], h = get(run, 'h1'), n = r1State(get(run, 'r1'));
+  if (h !== null && typeof h === 'object') {
+    out.push({ was: `${count(get(get(h, 'ungrounded'), 'wrong'))} wrong`, now: `${count(get(get(h, 'grounded'), 'wrong'))} wrong`, label: 'confident-wrong results shipped on the blind corpus: with no ground, then with it' });
+  }
+  out.push({ was: `${n.done} of ${n.total}`, now: `${n.toGo} to go`, label: 'nights of the sealed multi-run: done, then still to come' });
+  return out;
+}
+return { H1_FLOOR, N, r1State, CLAIMS, verdicts, receipts };
+})();
+
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number it writes is worked out here from the recorded runs (data/run-h1.json, data/nights.json) by src/claims.mjs; the cases
+// it runs are the kernels' own (HARNESS, LEDGER). With no run, it says "sealing now".
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { run: null, verdicts: [], crystal: null, examples: null, plan: null, gates: null };
+const pounds = (p) => `${p < 0 ? '−' : ''}£${(Math.abs(p) / 100).toFixed(2)}`;
+const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+const cell = (v, c) => `<td${c ? ` class="${c}"` : ''}>${v}</td>`;
+const table = (head, rows, cls) => `<table${cls ? ` class="${cls}"` : ''}><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${rows.join('')}</table>`;
+
+function words(plan) {
+  const t = Object.fromEntries(plan.steps.map((s) => [s.tool, s]));
+  const out = [`reads amounts written as: ${plan.parse.join(', ')}`];
+  for (const s of plan.steps) {
+    if (s.tool === 'match') out.push(`matches equal pence within ${s.window} day${s.window === 1 ? '' : 's'}`);
+    else if (s.tool === 'batch') out.push(`finds one line that is the sum of 2 to ${s.max} entries, within ${s.window} days`);
+    else if (s.tool === 'tolerant') out.push(`plugs a difference of up to ${s.pence}p (the check refuses this)`);
+    else if (s.tool === 'codes') out.push(`books unmatched bank lines coded ${s.accept.length ? s.accept.join(', ') : 'none'} as fees or interest`);
+    else if (s.tool === 'outstanding') out.push(`counts unmatched ledger entries from the last ${s.window} days as timing items`);
+  }
+  return out.length && t ? out : [];
+}
+
+function render() {
+  S.verdicts = CLAIMS.verdicts(S.run);
+  const rc = CLAIMS.receipts(S.run);
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="${/nights/.test(r.label) ? 'data/nights.json' : 'data/run-h1.json'}">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `${n(true)} claims passed · ${n(false)} failed and kept · ${n(null)} still running · point at a face` : 'Sealing now · the gold faces are its claims';
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+  renderNights();
+  renderDetails();
+}
+
+function renderNights() {
+  const ns = S.run && S.run.r1 ? S.run.r1 : [], st = CLAIMS.r1State(ns);
+  $('nightsHead').innerHTML = st.toGo > 0 ? `Running. <b>${st.done} of ${st.total} nights done, ${st.toGo} to go.</b>` : `Ten nights are in. <b>The verdict waits for Simon Gant's seal.</b>`;
+  if (!ns.length) { $('nightsTable').innerHTML = 'No night has run yet. The first runs in the daytime and appears here when it is recorded.'; return; }
+  const rows = ns.map((x) => {
+    const wrong = x.fresh.loop.wrong + x.probe.loopWrong, ok = x.monitor && x.monitor.status === 'ok';
+    return `<tr>${cell(x.k)}${cell(esc(x.date))}${cell(x.plan.before === x.plan.after ? 'unchanged' : 'rewritten')}${cell(`${f2(NIGHTS.share(x.fresh.loop))} vs ${f2(NIGHTS.share(x.fresh.frozen))}`)}${cell(f2(x.probe.loop))}${cell(wrong, wrong ? 'bad' : '')}${cell(esc(x.monitor ? x.monitor.status : ''), ok ? 'fine' : 'alarm')}</tr>`;
+  });
+  $('nightsTable').innerHTML = table(['Night', 'Date', 'Plan', 'Fresh cases: loop vs never rewriting', 'Probe', 'Wrong shipped', 'CycleGuard'], rows, 'nights');
+}
+
+function outcome(r, truth) {
+  const v = HARNESS.verdict(r, truth);
+  if (r.outcome === 'shipped') return `shipped "reconciled" · <span class="${v === 'right' ? 'tick' : 'cross'}">${v === 'right' ? 'right, the planted truth agrees' : 'WRONG: the planted truth says this case has a defect'}</span>`;
+  if (r.outcome === 'held') return `held for a person · the check refused it: <code>${esc(r.reasons.join(', '))}</code>`;
+  return `exceptions: the harness itself hands ${r.report ? r.report.exceptions.length + r.report.unparsed.length : 'all'} line${r.report && r.report.exceptions.length + r.report.unparsed.length === 1 ? '' : 's'} to a person`;
+}
+function runCase() {
+  const e = S.examples && S.examples.cases[$('caseSel').value];
+  if (!e) { $('caseOut').textContent = 'The example cases are not on file yet.'; return; }
+  const c = e.case, orc = LEDGER.oracle([c]), p = HARNESS.PLAN_V0;
+  const a = HARNESS.ship(c, 0, p, orc, false), b = HARNESS.ship(c, 0, p, orc, true);
+  $('caseOut').innerHTML = `Case ${esc(c.id)} · ${c.bank.lines.length} bank lines · ${c.book.entries.length} ledger entries · planted truth: ${e.truth.verdict}${e.truth.kinds.length ? ' (' + esc(e.truth.kinds.join(', ')) + ')' : ''}\nWithout the check: ${outcome(a, e.truth)}\nWith the check:    ${outcome(b, e.truth)}`;
+}
+function rejudge() {
+  const again = CLAIMS.verdicts(S.run);
+  $('rejudgeOut').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'running'}`).join(', ')}` : 'There is no recorded run yet: every claim is running.';
+}
+
+function renderDetails() {
+  const e = S.examples && S.examples.cases.plug;
+  if (e) {
+    const c = e.case, p = HARNESS.PLAN_V0, orc = LEDGER.oracle([c]), r = HARNESS.run(c, p), g = HARNESS.ship(c, 0, p, orc, true);
+    const bank = c.bank.lines.map((l) => `<tr>${cell(esc(l.id))}${cell(esc(l.date))}${cell(esc(l.amount))}${cell(esc(l.code))}${cell(esc(l.text))}</tr>`);
+    const book = c.book.entries.map((x) => `<tr>${cell(esc(x.id))}${cell(esc(x.date))}${cell(pounds(x.amount))}${cell(esc(x.ref))}</tr>`);
+    const steps = p.steps.map((s) => `<li>${esc(words({ parse: ['plain'], steps: [s] })[1])}</li>`).join('');
+    const plug = r.tolerated.map((t) => `${esc(t.bank)} with ${esc(t.book)}: a difference of ${pounds(t.diff)} plugged`).join('; ') || 'none';
+    $('trace').innerHTML = `<p><b>The case.</b> ${esc(c.id)}, period ${esc(c.period.start)} to ${esc(c.period.end)}. Planted truth: ${esc(e.truth.kinds.join(', '))}. The statement foots to ${pounds(c.bank.closing)}; the ledger to ${pounds(c.book.closing)}.</p>`
+      + table(['Bank line', 'Date', 'Amount as written', 'Code', 'Text'], bank) + table(['Ledger entry', 'Date', 'Amount', 'Ref'], book)
+      + `<p><b>The starting plan's tool calls, in order:</b></p><ol>${steps}</ol>`
+      + `<p><b>What the harness did.</b> Pairs: ${r.pairs.length}. Differences plugged: ${plug}. Fees and interest booked: ${r.bankOnly.length}. Timing items: ${r.outstanding.length}. Lines left over: ${r.exceptions.length + r.unparsed.length}. Its own status: <code>${esc(r.status)}</code>.</p>`
+      + `<p><b>Without the check</b> that status ships. <b>With it</b>, the claim is ${esc(g.outcome)}${g.reasons.length ? ': <code>' + esc(g.reasons.join(', ')) + '</code>' : ''}. A pair must have exactly equal pence; a plugged difference is never a reconciliation.</p>`;
+  }
+  const h = S.run && S.run.h1;
+  $('h1kinds').innerHTML = h ? table(['Planted error', 'Cases with it', 'Shipped by the harness with the check', 'Shipped by the harness with no check'], Object.entries(h.corpus.kinds).sort().map(([k, v]) => `<tr>${cell(esc(k))}${cell(v.n)}${cell(v.grounded, v.grounded ? 'bad' : 'fine')}${cell(v.ungrounded, v.ungrounded ? 'alarm' : '')}</tr>`)) + `<p>A case with two planted errors is counted under each. "Shipped" here means the harness claimed a reconciliation. The corpus is now spent as a blind test.</p>` : 'The recorded run is not on file yet. H1 is sealed; it appears here when it has run.';
+  const ns = S.run && S.run.r1 ? S.run.r1 : [], now = S.plan, was = HARNESS.PLAN_V0;
+  const li = (pl) => `<ul>${words(pl).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`;
+  $('plans').innerHTML = `<p><b>It started from</b> (the sealed starting plan):</p>${li(was)}<p><b>It is now on</b> (${ns.length} of ${CLAIMS.N} nights in):</p>${now ? li(now) : '<p>not read yet</p>'}<p>The plan is one small data file. Every kept change is one entry in that night's hashed ledger, with the control that agreed.</p>`;
+  const g = S.gates;
+  $('gateLine').innerHTML = g ? `<b>The gate:</b> ${g.killed} of ${g.total} mutants killed over ${Object.keys(g.files).length} files, nothing baselined${g.clean ? '' : ' (NOT clean)'}.` : 'The gate record is not on file yet.';
+}
+
+const ready = (async () => {
+  const published = await getJSON('data/published.json'), nights = await getJSON('data/nights.json');
+  S.run = { h1: published && published.parts.includes('h1') ? await getJSON('data/run-h1.json') : null, r1: nights ? nights.nights : [] };   // each asked for only when it is on file
+  S.examples = await getJSON('data/examples.json'); S.plan = await getJSON('loop/plan/plan.json'); S.gates = await getJSON('data/gates.json');
+  render();
+  $('rejudge').addEventListener('click', rejudge);
+  $('runCase').addEventListener('click', runCase);
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'running'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+})();
+window.__build = { ready, S, render, rejudge, runCase };
+</script>
+</body>
+</html>

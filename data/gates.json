@@ -1,0 +1,93 @@
+{
+ "witness": "v0.7",
+ "total": 243,
+ "killed": 243,
+ "clean": true,
+ "files": {
+  "src/ledger.mjs": {
+   "total": 47,
+   "killed": 47,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/harness.mjs": {
+   "total": 81,
+   "killed": 81,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/trace-rewrite.mjs": {
+   "total": 36,
+   "killed": 36,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/claims.mjs": {
+   "total": 55,
+   "killed": 55,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/nights.mjs": {
+   "total": 2,
+   "killed": 2,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/run.mjs": {
+   "total": 7,
+   "killed": 7,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/score.mjs": {
+   "total": 1,
+   "killed": 1,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/seed.mjs": {
+   "total": 2,
+   "killed": 2,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/previous.mjs": {
+   "total": 2,
+   "killed": 2,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/clones.mjs": {
+   "total": 1,
+   "killed": 1,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/plain.mjs": {
+   "total": 5,
+   "killed": 5,
+   "ignored": 0,
+   "clean": true
+  },
+  "loop/judges/outside.mjs": {
+   "total": 1,
+   "killed": 1,
+   "ignored": 0,
+   "clean": true
+  },
+  "genome/cell.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "nothingToMutate": {
+  "src/loop.mjs, scripts/night.mjs, scripts/run.mjs, scripts/blind-commit.mjs": "process, disk and git glue: not mutation-gated, said so on the page; src/loop.mjs is covered by test/organs.test.mjs (a real roll, its ledger verified) and scripts/night.mjs by the same file (two real nights in a copy)",
+  "blind/gen.mjs": "the blind corpus generator, written by a helper that never saw the harness; an input, pinned by its hash in data/blind-commit.json, not code that decides a result",
+  "vendor/organs/**": "the three organs, byte for byte from the commits in vendor/organs/PROVENANCE.json; gated in genesis-seed, house-standard and kar-cycleguard",
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard"
+ }
+}

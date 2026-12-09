@@ -1,0 +1,42 @@
+{
+ "v": "self-optimizing-harness-organs/1",
+ "note": "three sealed organs, byte for byte from the commit named; each is gated in its own repository, not here",
+ "files": {
+  "vendor/organs/grounder/genesis.mjs": {
+   "sha256": "cc5fd053778d144a67985b7bffe135353f5f3ecafc890f36941adbed4e35d655",
+   "source": "sjgant80-hub/genesis-seed",
+   "path": "kernel/genesis.mjs",
+   "commit": "5ef83c6"
+  },
+  "vendor/organs/grounder/checker.mjs": {
+   "sha256": "12d366f554d8196102756963c46747cf19f1ba846ce2e23f73609ccf8c4e94e2",
+   "source": "sjgant80-hub/genesis-seed",
+   "path": "kernel/checker.mjs",
+   "commit": "c182454"
+  },
+  "vendor/organs/grounder/grounded-gate.mjs": {
+   "sha256": "37a10a2ce977f377eca953313f1ee1369d2055a5b2b8235bb135f75ccb63f686",
+   "source": "sjgant80-hub/genesis-seed",
+   "path": "kernel/grounded-gate.mjs",
+   "commit": "c182454"
+  },
+  "vendor/organs/roll/roll.mjs": {
+   "sha256": "0c3054df464e62800166fe14a0fb7fbab7cefdca68977ee2271bbe29f02455e0",
+   "source": "sjgant80-hub/house-standard",
+   "path": "src/roll.mjs",
+   "commit": "d75ace0"
+  },
+  "vendor/organs/roll/genome-spec.mjs": {
+   "sha256": "a5dc95eb69460891115afad6c2d6d71ec5d88e5c43f8df419fccb5512fa28ae9",
+   "source": "sjgant80-hub/house-standard",
+   "path": "src/genome-spec.mjs",
+   "commit": "d75ace0"
+  },
+  "vendor/organs/cycleguard/kernel.mjs": {
+   "sha256": "77fa7fd063acd2a7481a81c297a74b326980eaba1439b0bdadacd278ac81f150",
+   "source": "sjgant80-hub/kar-cycleguard",
+   "path": "kernel.mjs",
+   "commit": "d19c1c0"
+  }
+ }
+}

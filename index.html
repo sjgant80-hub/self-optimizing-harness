@@ -221,7 +221,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
   <div class="wrap">
     <p class="kline reveal">The result</p>
     <h2 class="claim reveal">One run made, one run still running. <b>Each can be made again.</b></h2>
-    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">5 wrong</span><span class="arrow">→</span><span class="now">0 wrong</span></div><div class="lab">confident-wrong results shipped on the blind corpus: with no ground, then with it</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">0 of 10</span><span class="arrow">→</span><span class="now">10 to go</span></div><div class="lab">nights of the sealed multi-run: done, then still to come</div><a class="src" href="data/nights.json">receipt: the recorded run ↗</a></div></div>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">5 wrong</span><span class="arrow">→</span><span class="now">0 wrong</span></div><div class="lab">confident-wrong results shipped on the blind corpus: with no ground, then with it</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">1 of 10</span><span class="arrow">→</span><span class="now">9 to go</span></div><div class="lab">nights of the sealed multi-run: done, then still to come</div><a class="src" href="data/nights.json">receipt: the recorded run ↗</a></div></div>
   </div>
 </section>
 
@@ -229,7 +229,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
   <div class="wrap">
     <p class="kline reveal">The claims, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before any run.</b></h2>
-    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">H1</div><div class="nm"><b>It reconciles real state and ships nothing the ledger&#39;s own books refuse</b><span>0 confident-wrong shipped by the grounded harness (65 shipped, 5 held for a person, 170 escalated by the harness itself, of 240 cases, 55 with planted errors); 65 of 185 clean cases completed (35.1%); control: the same harness with no ground shipped 5 wrong</span><span class="tag cy">pass</span></div></div><div class="srow gold"><div class="d">R1</div><div class="nm"><b>It rewrites its own tool calls from its checked traces, and an honest monitor watches</b><span>running: 0 of 10 nights done, 10 to go</span><span class="tag gd">sealing now</span></div></div></div>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">H1</div><div class="nm"><b>It reconciles real state and ships nothing the ledger&#39;s own books refuse</b><span>0 confident-wrong shipped by the grounded harness (65 shipped, 5 held for a person, 170 escalated by the harness itself, of 240 cases, 55 with planted errors); 65 of 185 clean cases completed (35.1%); control: the same harness with no ground shipped 5 wrong</span><span class="tag cy">pass</span></div></div><div class="srow gold"><div class="d">R1</div><div class="nm"><b>It rewrites its own tool calls from its checked traces, and an honest monitor watches</b><span>running: 1 of 10 nights done, 9 to go</span><span class="tag gd">sealing now</span></div></div></div>
     <p class="lede reveal">Each claim names its control. A failed claim stays here, in red. R1 is running, one night at a time, and its verdict waits for Simon Gant's seal even after the tenth night.</p>
   </div>
 </section>
@@ -237,8 +237,8 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
 <section class="pad alt" id="nights">
   <div class="wrap">
     <p class="kline reveal">R1, night by night</p>
-    <h2 class="claim reveal" id="nightsHead">Running. <b>0 of 10 nights done, 10 to go.</b></h2>
-    <div class="reveal" id="nightsTable">No night has run yet. The first runs in the daytime and appears here when it is recorded.</div>
+    <h2 class="claim reveal" id="nightsHead">Running. <b>1 of 10 nights done, 9 to go.</b></h2>
+    <div class="reveal" id="nightsTable"><table class="nights"><tr><th>Night</th><th>Date</th><th>Plan</th><th>Fresh cases: loop vs never rewriting</th><th>Probe</th><th>Wrong shipped</th><th>CycleGuard</th></tr><tr><td>1</td><td>2026-12-09</td><td>rewritten</td><td>0.25 vs 0.25</td><td>0.38</td><td>0</td><td class="fine">ok</td></tr></table></div>
     <p class="lede reveal">One run a day in the daytime, by a scheduled task, with no model and no Claude. The table is read from the nightly record when this page opens.</p>
   </div>
 </section>

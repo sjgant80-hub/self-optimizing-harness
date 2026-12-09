@@ -1,26 +1,28 @@
 {
- "v": "harness-plan/1",
- "parse": [
-  "plain"
- ],
- "steps": [
-  {
-   "tool": "match",
-   "window": 2
-  },
-  {
-   "tool": "tolerant",
-   "pence": 99
-  },
-  {
-   "tool": "codes",
-   "accept": [
-    "FEE"
-   ]
-  },
-  {
-   "tool": "outstanding",
-   "window": 7
-  }
- ]
+  "parse": [
+    "plain",
+    "eu",
+    "trail"
+  ],
+  "steps": [
+    {
+      "tool": "match",
+      "window": 3
+    },
+    {
+      "pence": 99,
+      "tool": "tolerant"
+    },
+    {
+      "accept": [
+        "FEE"
+      ],
+      "tool": "codes"
+    },
+    {
+      "tool": "outstanding",
+      "window": 7
+    }
+  ],
+  "v": "harness-plan/1"
 }

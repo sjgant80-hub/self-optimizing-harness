@@ -84,7 +84,8 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
     <p class="kline reveal">R1, night by night</p>
     <h2 class="claim reveal" id="nightsHead">Running. Ten nights, one run a night.</h2>
     <div class="reveal" id="nightsTable">No night has run yet.</div>
-    <p class="lede reveal">One run a day in the daytime, by a scheduled task, with no model and no Claude. The table is read from the nightly record when this page opens.</p>
+    <p class="lede reveal">One run a day, in the daytime, by a scheduled task: no model, no Claude. "Fresh cases" are scored with the plan the loop had before that night's rewrite, so night 1 always ties.</p>
+    <p class="lede reveal">"Probe" is the share of 150 fixed cases the harness reconciles and the check admits, measured after the rewrite.</p>
   </div>
 </section>
 
@@ -109,7 +110,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <label for="caseSel" class="lab">A case from the blind corpus</label>
       <select id="caseSel" class="pick"><option value="clean">A clean statement</option><option value="plug">A small difference the starting harness plugs</option><option value="unread">A statement in a style the starting harness cannot read</option></select>
       <div class="row"><button id="runCase" class="btn primary" type="button">Run it</button><button id="rejudge" class="btn ghost" type="button">Judge the claims again</button></div>
-      <p class="out" id="caseOut" aria-live="polite">Press "Run it". Nothing leaves your device.</p>
+      <p class="out" id="caseOut" aria-live="polite">Press "Run it". Nothing leaves your device. Look for three things: a clean case the check lets through, a case the check stops that would have shipped wrong, and a case the harness hands over because it cannot read it.</p>
       <p class="out" id="rejudgeOut" aria-live="polite">Judging again reads the recorded runs.</p>
     </div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
@@ -143,10 +144,20 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
     <div class="acts" style="margin-top:34px">
       <div class="act reveal"><span class="num">1 · RUN</span><h3>The plan names the calls.</h3><p>Read the amounts, match equal pence within a window, find batches, mark fees and timing items. The plan is data, and it is the only thing the loop may change.</p></div>
       <div class="act reveal"><span class="num">2 · CHECK</span><h3>The books rule.</h3><p>The check re-reads every line from the case itself, foots both sides, and tests every pair. It does not trust the harness's arithmetic.</p></div>
-      <div class="act reveal"><span class="num">3 · LEARN</span><h3>Keep only what scores better.</h3><p>Rewrites are proposed from the harness's own traces, never from the planted truth, and must pass four controls before they stay.</p></div>
+      <div class="act reveal"><span class="num">3 · LEARN</span><h3>Keep only what scores better.</h3><p>Rewrites are proposed from the harness's own traces, never from the planted truth, and are kept only if the check admits more cases and four controls agree.</p></div>
     </div>
-    <details class="honest reveal"><summary>Traced from a real run: one case, line by line</summary><div class="in" id="trace">The recorded case is read when this page opens.</div></details>
-    <details class="honest reveal"><summary>H1, kind of error by kind of error</summary><div class="in" id="h1kinds">The recorded run is read when this page opens.</div></details>
+    <details class="honest reveal"><summary>Where a rewrite comes from, and the four controls in plain words</summary><div class="in">
+      <p><b>No model proposes anything.</b> A fixed rule reads the traces. For each possible change it counts the traces it would have helped: amounts no enabled rule could read that a rule in the catalogue can; unmatched lines that an equal-amount entry sits a few days away from; lines that add up as a batch; a bank code that always has a leftover. A change is proposed only when at least two traces support it.</p>
+      <p><b>It is kept only if the check admits more of the training cases and four controls agree.</b></p>
+      <ol><li><b>Previous.</b> It does no worse than the plan before it on the half of the traces the proposer never read.</li>
+      <li><b>Clones.</b> Two fresh copies of it, run in opposite orders, give the same answer on every case.</li>
+      <li><b>Plain training.</b> Plain tuning of the same dial, over its whole range, does not beat it.</li>
+      <li><b>External.</b> The planted truth, which the loop never sees, finds no wrong claim among what it ships.</li></ol>
+      <p><b>The six judges</b> are small files outside the loop's reach: the score, the seed's own gate, and one for each control. The roll engine pins them before and after every round.</p>
+      <p><b>The alarm.</b> A night that changes nothing makes the scheduled task finish with exit code 3 and shows as an alarm in the table above. Nothing sends a message; a person looks. It is never recorded as ok.</p>
+      <p><b>Widening the match window is not looser tolerance.</b> Amounts must still be equal to the penny, and the check refuses any pair more than five days apart, so no plan can widen past what the check allows.</p></div></details>
+    <details class="honest reveal"><summary>Traced from a recorded run: one case from the blind corpus (made-up data), line by line</summary><div class="in" id="trace">The recorded case is read when this page opens.</div></details>
+    <details class="honest reveal"><summary>H1, kind of planted error by kind of planted error</summary><div class="in" id="h1kinds">The recorded run is read when this page opens.</div></details>
     <details class="honest reveal"><summary>The loop's own words: the plan it started from and the plan it is on</summary><div class="in" id="plans">The plan is read when this page opens.</div></details>
     <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
       <ol><li>A statement and a ledger arrive for one month. Both carry their printed opening and closing balances.</li>
@@ -161,6 +172,9 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <p><b>Plan.</b> The harness's tool calls and context rules, written as data.</p>
       <p><b>Trace.</b> What the harness claimed for a case, what the check said, and what it was left holding.</p>
       <p><b>Probe.</b> A fixed set of cases the loop never sees, used to measure its progress.</p>
+      <p><b>Roll engine.</b> The estate's own loop for making a build's next version: it refuses a change outside the one file the loop may touch, and keeps a hashed ledger of every round.</p>
+      <p><b>CycleGuard.</b> The monitor: it judges each night by the plan it left behind and the probe score it measured, not by what the night says about itself.</p>
+      <p><b>Seal.</b> The claims and every file that can change a result are frozen and pushed before any run, so a bar cannot be moved after.</p>
       <p><b>Spiral, stall, orbit.</b> CycleGuard's words: a night that moved forward, one that did not, and one that came back to a plan it had already had.</p>
       <p><b>Idle and circling.</b> An orbit that stood still, and one that left a plan and came back to it. Only circling fails R1.</p></div></details>
   </div>
@@ -191,7 +205,9 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <li>The loop may change one file. The roll engine refuses a spec that lets the loop edit its own judge, and the judges are pinned around every round.</li>
       <li>A control that fails stays on the page, in red.</li></ul>
       <h3>What the mutation gate does and does not show</h3>
-      <p>It shows every changed operator in the gated files is caught by a test. It does not show the tests ask the right question, or that the generator's cases look like your ledgers.</p></div></details>
+      <p>It shows every changed operator in the 13 gated files (243 of them) is caught by a test. It does not show the tests ask the right question, or that the generator's cases look like your ledgers. Each roll round is one entry hashed with SHA-256, chained to the one before and to the seal, and the roll engine checks the chain: every night's record says whether it verified. The three organs are pinned to named commits in the repository.</p>
+      <h3>What the H1 pass does and does not say</h3>
+      <p>H1 ran once, after the seal, on a corpus whose hashes were committed first. The pass is real for that run. The corpus is now spent as a blind test: another claim needs another corpus. It was made by a generator that never saw the harness, but it plants the errors a person thought of.</p></div></details>
   </div>
 </section>
 
@@ -228,15 +244,20 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <h3>Security and data protection</h3>
       <ul><li>The nightly loop calls no model and no network service except the repository's own git. Statement and ledger data stay where you run it.</li>
       <li>It reads exports and writes nothing back: no postings, no bank connection, no payment.</li>
-      <li>The audit trail is the trace of every case and the hashed ledger of every kept change.</li>
-      <li>Segregation of duties is structural: the check sits outside what the loop can change, and the judges are pinned around every round.</li></ul>
+      <li>The audit trail is the trace of every case and the hashed ledger of every kept change. Rollback is restoring the one plan file from the repository's history.</li>
+      <li>Retention, encryption at rest and who may read statements are your environment's. Data-protection terms, including any data-processing agreement, are part of each deployment's agreement with the supplier.</li>
+      <li>For a deployment we recommend a person's yes for every plan change, which the roll engine supports. Segregation of duties is structural: the check sits outside what the loop can change, and the judges are pinned around every round.</li></ul>
       <h3>Fit, scale and failure modes</h3>
-      <ul><li>One account and one currency at a time. No foreign exchange, no multi-leg transfers.</li>
-      <li>Five statement amount styles are read. Another style is skipped and reported, the case is held, and the loop can learn to read it only if its rule is in the harness's catalogue.</li>
+      <ul><li>One account and one currency at a time. No foreign exchange, no multi-account or intercompany matching, no carrying unreconciled items into next month. None of that is built.</li>
+      <li>It reads a plain export of lines: a date, a text, an amount as the bank writes it, and a code. No bank or ERP connector exists yet; connecting one is a roll-out step. There is a command line and this page, and no clerk interface.</li>
+      <li>Five ways of writing an amount are read: 1,234.56 and -45.00; (45.00) in brackets; 45.00- with a trailing minus; 45.00 DR or CR; and 1.234,56 with European commas. Another style is skipped and reported, the case is held, and the loop can learn to read it only if its rule is in the harness's catalogue.</li>
+      <li>A held case lists its reasons by code: unreadable, the statement or the ledger does not foot, an amount claimed that is not the line's, a pair unequal, too far apart, or of opposite sign, a line not accounted for. Clearing it is your team's job; the harness does not keep a queue.</li>
       <li>Matching is in equal pence, within five days of lag. Differences are never plugged in a shipped result: the starting harness tries to, and the check refuses it.</li>
-      <li>Cost scales with the lines in a statement. A month of statements runs in under a second here.</li></ul>
+      <li>Cost scales with the lines in a statement. The 240 blind-corpus statements, about 10 lines each, run in 50 milliseconds in total on a laptop. A statement of thousands of lines has not been tried, and the batch finder searches combinations only among the first ten candidates.</li></ul>
+      <h3>What it costs</h3>
+      <p>This page names no price. The software has no licence fee (MIT). A deployment's price, support and liability are agreed with AI Native Solutions in that deployment's agreement.</p>
       <h3>Support and ownership</h3>
-      <p>The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. The software is MIT-licensed, holder Simon Gant: no licence fee, and it keeps running without us. Support, SLA, warranty and liability are agreed per deployment, in each deployment's agreement. The source, the claims and every record are in the public repository linked in the footer.</p>
+      <p>Kar is the AI builder that wrote and checks this software; Simon Gant owns it, and AI Native Solutions supplies it. The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. The software is MIT-licensed, holder Simon Gant: no licence fee, and it keeps running without us. Support, SLA, warranty and liability are agreed per deployment, in each deployment's agreement. The source, the claims and every record are in the public repository linked in the footer.</p>
       <h3>What you do today, and what this is not</h3>
       <ul><li><b>A spreadsheet and a person.</b> Works, and a mistake is invisible until audit. This makes the mistake a refusal.</li>
       <li><b>An ERP's auto-match.</b> Matches by rules and shows a green tick. This one's tick is a re-derivation from the books' own figures.</li>
@@ -246,9 +267,10 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <li><b>Can the check be wrong?</b> Yes. It encodes the rules written in the claims: if your rules differ, the check is the thing to change, with your controller.</li>
       <li><b>What does it miss?</b> A duplicate posting inside the last five days of the month, which looks like a cheque not yet cleared. No balance check can tell, and a person should look at timing items.</li>
       <li><b>Will the loop make it worse?</b> The rules say a rewrite is kept only if the check scores it better and four controls agree, and the ten nights test that it never ships a wrong claim while improving. The nights are on this page.</li>
-      <li><b>What if the loop stalls?</b> A night that changes nothing raises an alarm and is shown here as one. It is never reported as ok.</li>
+      <li><b>What if the loop stalls?</b> A night that changes nothing raises an alarm: the scheduled task finishes with exit code 3 and the table above shows it. It is never reported as ok. If the task does not run at all, the night is simply missing from the table.</li>
+      <li><b>What if a statement is cut short?</b> It will not foot to its printed closing balance, and the check holds the case.</li>
       <li><b>Has it been audited by someone else?</b> No.</li>
-      <li><b>Who decides when R1 is a result?</b> Simon Gant. The tenth night does not seal it.</li></ul>
+      <li><b>Who decides when R1 is a result?</b> Simon Gant. The tenth night does not seal it. For a deployment, accountability sits with the supplier named above and is set in its agreement.</li></ul>
       <h3>The case for the board</h3>
       <p>The risk in reconciliation is a confident wrong answer, and a check that costs nothing removes it for what the check can see. The learning claim is the upside, and it is being tested in public, one night at a time, with its failures kept in red. Waiting for ten nights costs nothing; acting on a result before it exists would.</p></div></details>
   </div>

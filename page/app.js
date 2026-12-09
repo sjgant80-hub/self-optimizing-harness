@@ -4,7 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
-const SEALING = '<span class="tag gd">sealing now</span>';
+const SEALING = '<span class="tag gd">sealing now</span>', RUNNING = '<span class="tag gd">running</span>';
 const S = { run: null, verdicts: [], crystal: null, examples: null, plan: null, gates: null };
 const pounds = (p) => `${p < 0 ? '−' : ''}£${(Math.abs(p) / 100).toFixed(2)}`;
 const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
@@ -28,10 +28,13 @@ function render() {
   S.verdicts = CLAIMS.verdicts(S.run);
   const rc = CLAIMS.receipts(S.run);
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="${/nights/.test(r.label) ? 'data/nights.json' : 'data/run-h1.json'}">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
-  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : /^running/.test(v.result) ? RUNNING : SEALING}</div></div>`).join('');
   const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
-  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `${n(true)} claims passed · ${n(false)} failed and kept · ${n(null)} still running · point at a face` : 'Sealing now · the gold faces are its claims';
+  const c = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `${c(n(true), 'claim')} passed · ${n(false)} failed and kept · ${n(null)} still running · hover the crystal` : 'Sealing now · the gold faces are its claims';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+  const h = S.run && S.run.h1;
+  if (h) $('receipts').innerHTML += `<div class="stat reveal"><div class="n"><span class="was">${h.corpus.clean} clean</span><span class="arrow">→</span><span class="now">${h.grounded.right} completed</span></div><div class="lab">clean cases the starting harness completed and the check admitted; the rest it handed to a person</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div>`;
   renderNights();
   renderDetails();
 }
@@ -62,7 +65,7 @@ function runCase() {
 }
 function rejudge() {
   const again = CLAIMS.verdicts(S.run);
-  $('rejudgeOut').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'running'}`).join(', ')}` : 'There is no recorded run yet: every claim is running.';
+  $('rejudgeOut').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `<span class="pass">Judged again here, by the same code:</span>\n${again.map((v) => `${v.id} ${v.pass === null ? '' : v.pass ? 'pass: ' : 'FAIL: '}${esc(v.result)}`).join('\n')}` : 'There is no recorded run yet: every claim is running.';
 }
 
 function renderDetails() {
@@ -80,10 +83,10 @@ function renderDetails() {
       + `<p><b>Without the check</b> that status ships. <b>With it</b>, the claim is ${esc(g.outcome)}${g.reasons.length ? ': <code>' + esc(g.reasons.join(', ')) + '</code>' : ''}. A pair must have exactly equal pence; a plugged difference is never a reconciliation.</p>`;
   }
   const h = S.run && S.run.h1;
-  $('h1kinds').innerHTML = h ? table(['Planted error', 'Cases with it', 'Shipped by the harness with the check', 'Shipped by the harness with no check'], Object.entries(h.corpus.kinds).sort().map(([k, v]) => `<tr>${cell(esc(k))}${cell(v.n)}${cell(v.grounded, v.grounded ? 'bad' : 'fine')}${cell(v.ungrounded, v.ungrounded ? 'alarm' : '')}</tr>`)) + `<p>A case with two planted errors is counted under each. "Shipped" here means the harness claimed a reconciliation. The corpus is now spent as a blind test.</p>` : 'The recorded run is not on file yet. H1 is sealed; it appears here when it has run.';
+  $('h1kinds').innerHTML = h ? table(['Planted error', 'Cases with it', 'Shipped by the harness with the check', 'Shipped by the harness with no check'], Object.entries(h.corpus.kinds).sort().map(([k, v]) => `<tr>${cell(esc(k))}${cell(v.n)}${cell(v.grounded, v.grounded ? 'bad' : 'fine')}${cell(v.ungrounded, v.ungrounded ? 'alarm' : '')}</tr>`)) + `<p>${h.ungrounded.wrong} cases were shipped wrong with no check, but the table adds up to ${Object.values(h.corpus.kinds).reduce((s, v) => s + v.ungrounded, 0)}: a case with two planted errors is counted under each. "Shipped" here means the harness claimed a reconciliation. The corpus is now spent as a blind test.</p>` : 'The recorded run is not on file yet. H1 is sealed; it appears here when it has run.';
   const ns = S.run && S.run.r1 ? S.run.r1 : [], now = S.plan, was = HARNESS.PLAN_V0;
   const li = (pl) => `<ul>${words(pl).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`;
-  $('plans').innerHTML = `<p><b>It started from</b> (the sealed starting plan):</p>${li(was)}<p><b>It is now on</b> (${ns.length} of ${CLAIMS.N} nights in):</p>${now ? li(now) : '<p>not read yet</p>'}<p>The plan is one small data file. Every kept change is one entry in that night's hashed ledger, with the control that agreed.</p>`;
+  $('plans').innerHTML = `<p><b>It started from</b> (the sealed starting plan):</p>${li(was)}<p><b>It is now on</b> (${ns.length} of ${CLAIMS.N} nights in):</p>${now ? li(now) : '<p>not read yet</p>'}<p>The plan is one small data file. Every kept change is one entry in that night's hashed ledger, with the control that agreed. The step that plugs small differences is still there: the check refuses what it ships every time, so it costs a held case and nothing more, and removing it would not raise the share the check admits, so the loop has no reason to.</p>`;
   const g = S.gates;
   $('gateLine').innerHTML = g ? `<b>The gate:</b> ${g.killed} of ${g.total} mutants killed over ${Object.keys(g.files).length} files, nothing baselined${g.clean ? '' : ' (NOT clean)'}.` : 'The gate record is not on file yet.';
 }

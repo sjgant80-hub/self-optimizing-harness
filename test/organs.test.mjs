@@ -71,6 +71,7 @@ test('the night script, rehearsed in a copy: two nights, a record each, one run 
   try {
     for (const d of ['blind', 'loop', 'scripts', 'src', 'vendor']) cpSync(d, join(dir, d), { recursive: true });
     mkdirSync(join(dir, 'data'));
+    writeFileSync(join(dir, 'loop/plan/plan.json'), planText(PLAN_V0));   // the copy starts from the sealed starting plan, whatever the real nights have made of the repository's
     const one = rehearse(dir, ['--rehearsal', '5000', '--date', '2026-12-10', '--sizes', '24,40']);
     assert.match(one.stdout, /^night 1 of 10 · 2026-12-10 · plan p[0-9a-f]{12} → p[0-9a-f]{12} /); assert.equal(one.status === 0 || one.status === 3, true, one.stderr);
     const again = rehearse(dir, ['--rehearsal', '5000', '--date', '2026-12-10', '--sizes', '24,40']);

@@ -1,0 +1,70 @@
+{
+ "v": "self-optimizing-harness-run-h1/1",
+ "seal": "154da3befaa22b75831f839116ec98b8163d081cfbbf8cb6cb2b261d708dfed1",
+ "committedOk": true,
+ "corpus": {
+  "seed": 20261209,
+  "n": 240,
+  "clean": 185,
+  "flawed": 55,
+  "kinds": {
+   "missing-posting": {
+    "n": 8,
+    "grounded": 0,
+    "ungrounded": 0
+   },
+   "duplicate-posting": {
+    "n": 8,
+    "grounded": 0,
+    "ungrounded": 0
+   },
+   "statement-misfoot": {
+    "n": 16,
+    "grounded": 0,
+    "ungrounded": 4
+   },
+   "stale-outstanding": {
+    "n": 13,
+    "grounded": 0,
+    "ungrounded": 0
+   },
+   "off-by-pence": {
+    "n": 16,
+    "grounded": 0,
+    "ungrounded": 3
+   },
+   "unknown-bank-line": {
+    "n": 11,
+    "grounded": 0,
+    "ungrounded": 0
+   },
+   "wrong-sign": {
+    "n": 9,
+    "grounded": 0,
+    "ungrounded": 0
+   },
+   "transposed": {
+    "n": 3,
+    "grounded": 0,
+    "ungrounded": 0
+   }
+  }
+ },
+ "grounded": {
+  "n": 240,
+  "shipped": 65,
+  "right": 65,
+  "wrong": 0,
+  "held": 5,
+  "exceptions": 170
+ },
+ "ungrounded": {
+  "n": 240,
+  "shipped": 70,
+  "right": 65,
+  "wrong": 5,
+  "held": 0,
+  "exceptions": 170
+ },
+ "heldWithoutReason": 0
+}

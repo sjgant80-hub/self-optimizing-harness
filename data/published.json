@@ -1,4 +1,6 @@
 {
  "v": "self-optimizing-harness-published/1",
- "parts": []
+ "parts": [
+  "h1"
+ ]
 }

@@ -2,7 +2,8 @@
   "parse": [
     "plain",
     "eu",
-    "trail"
+    "trail",
+    "paren"
   ],
   "steps": [
     {

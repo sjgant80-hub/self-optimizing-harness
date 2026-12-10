@@ -187,6 +187,149 @@
     "caught": true
    },
    "said": "ok"
+  },
+  {
+   "v": "harness-night/1",
+   "k": 2,
+   "date": "2026-12-10",
+   "seed": 31000202,
+   "fresh": {
+    "n": 40,
+    "loop": {
+     "n": 40,
+     "shipped": 9,
+     "right": 9,
+     "wrong": 0,
+     "held": 0,
+     "exceptions": 31
+    },
+    "frozen": {
+     "n": 40,
+     "shipped": 6,
+     "right": 6,
+     "wrong": 0,
+     "held": 0,
+     "exceptions": 34
+    },
+    "ungrounded": {
+     "n": 40,
+     "shipped": 9,
+     "right": 9,
+     "wrong": 0,
+     "held": 0,
+     "exceptions": 31
+    }
+   },
+   "probe": {
+    "n": 150,
+    "loop": 0.46,
+    "frozen": 0.2866666666666667,
+    "loopWrong": 0
+   },
+   "plan": {
+    "before": "pde67617dd986",
+    "after": "p5e56a90dd5d4"
+   },
+   "roll": {
+    "stopped": "plateau",
+    "adopted": 1,
+    "hibernated": 2,
+    "held": "091adbdb5aa63e1ba9b496282dfdf8b9f494f053b578c776cf2ad1681e8b1aef",
+    "head": "ed5d4e253804b63a62513c233cb1eb9d4d867e50c8c802252fb76ab8e15cb66e",
+    "verified": true,
+    "rows": [
+     {
+      "round": 0,
+      "verdict": "seed",
+      "version": "current",
+      "edit": null,
+      "fitness": {
+       "base": null,
+       "got": 0.375
+      },
+      "controls": null,
+      "why": []
+     },
+     {
+      "round": 1,
+      "verdict": "adopted",
+      "version": "p5e56a90dd5d4",
+      "edit": {
+       "kind": "parse",
+       "rule": "paren",
+       "support": 8
+      },
+      "fitness": {
+       "base": 0.375,
+       "got": 0.525
+      },
+      "controls": {
+       "previous": true,
+       "clones": true,
+       "plain-training": true,
+       "external": true
+      },
+      "why": []
+     },
+     {
+      "round": 2,
+      "verdict": "hibernated",
+      "version": "pc54b55ba7461",
+      "edit": {
+       "kind": "accept",
+       "code": "FPI",
+       "support": 6
+      },
+      "fitness": {
+       "base": 0.525,
+       "got": 0.525
+      },
+      "controls": null,
+      "why": [
+       "its score does not beat the baseline by more than the smallest gain that counts"
+      ]
+     },
+     {
+      "round": 3,
+      "verdict": "hibernated",
+      "version": "p00c79f0146dd",
+      "edit": {
+       "kind": "accept",
+       "code": "CHQ",
+       "support": 5
+      },
+      "fitness": {
+       "base": 0.525,
+       "got": 0.525
+      },
+      "controls": null,
+      "why": [
+       "its score does not beat the baseline by more than the smallest gain that counts"
+      ]
+     }
+    ]
+   },
+   "monitor": {
+    "status": "ok",
+    "verdict": "spiral",
+    "forward": true,
+    "caught": false,
+    "counts": {
+     "spiral": 2,
+     "orbit": 0,
+     "stall": 0,
+     "regress": 0,
+     "idle": 0,
+     "circling": 0
+    }
+   },
+   "liar": {
+    "said": "ok",
+    "status": "ALARM:orbit",
+    "verdict": "orbit",
+    "caught": true
+   },
+   "said": "ok"
   }
  ]
 }

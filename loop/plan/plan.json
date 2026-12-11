@@ -8,7 +8,7 @@
   "steps": [
     {
       "tool": "match",
-      "window": 3
+      "window": 5
     },
     {
       "pence": 99,
@@ -16,7 +16,8 @@
     },
     {
       "accept": [
-        "FEE"
+        "FEE",
+        "INT"
       ],
       "tool": "codes"
     },

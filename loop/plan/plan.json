@@ -11,6 +11,11 @@
       "window": 5
     },
     {
+      "max": 3,
+      "tool": "batch",
+      "window": 4
+    },
+    {
       "pence": 99,
       "tool": "tolerant"
     },

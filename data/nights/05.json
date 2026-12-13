@@ -1,0 +1,161 @@
+{
+ "v": "harness-night/1",
+ "k": 5,
+ "date": "2026-12-13",
+ "seed": 31000505,
+ "fresh": {
+  "n": 40,
+  "loop": {
+   "n": 40,
+   "shipped": 26,
+   "right": 26,
+   "wrong": 0,
+   "held": 4,
+   "exceptions": 10
+  },
+  "frozen": {
+   "n": 40,
+   "shipped": 8,
+   "right": 8,
+   "wrong": 0,
+   "held": 3,
+   "exceptions": 29
+  },
+  "ungrounded": {
+   "n": 40,
+   "shipped": 30,
+   "right": 26,
+   "wrong": 4,
+   "held": 0,
+   "exceptions": 10
+  }
+ },
+ "probe": {
+  "n": 150,
+  "loop": 0.7866666666666666,
+  "frozen": 0.2866666666666667,
+  "loopWrong": 0
+ },
+ "plan": {
+  "before": "pa7ef8843d807",
+  "after": "pff72ed0dfd38"
+ },
+ "roll": {
+  "stopped": "plateau",
+  "adopted": 1,
+  "hibernated": 3,
+  "held": "091adbdb5aa63e1ba9b496282dfdf8b9f494f053b578c776cf2ad1681e8b1aef",
+  "head": "8b7c1668ecbe3a7f509c68be0c56ddc1d02b9fcee5406f8f39abfa8a58eb17ba",
+  "verified": true,
+  "rows": [
+   {
+    "round": 0,
+    "verdict": "seed",
+    "version": "current",
+    "edit": null,
+    "fitness": {
+     "base": null,
+     "got": 0.69
+    },
+    "controls": null,
+    "why": []
+   },
+   {
+    "round": 1,
+    "verdict": "hibernated",
+    "version": "pc0d34105568a",
+    "edit": {
+     "kind": "accept",
+     "code": "FPI",
+     "support": 12
+    },
+    "fitness": {
+     "base": 0.69,
+     "got": 0.69
+    },
+    "controls": null,
+    "why": [
+     "its score does not beat the baseline by more than the smallest gain that counts"
+    ]
+   },
+   {
+    "round": 2,
+    "verdict": "adopted",
+    "version": "pff72ed0dfd38",
+    "edit": {
+     "kind": "parse",
+     "rule": "crdr",
+     "support": 8
+    },
+    "fitness": {
+     "base": 0.69,
+     "got": 0.74
+    },
+    "controls": {
+     "previous": true,
+     "clones": true,
+     "plain-training": true,
+     "external": true
+    },
+    "why": []
+   },
+   {
+    "round": 3,
+    "verdict": "hibernated",
+    "version": "p22815d395986",
+    "edit": {
+     "kind": "accept",
+     "code": "FPI",
+     "support": 12
+    },
+    "fitness": {
+     "base": 0.74,
+     "got": 0.74
+    },
+    "controls": null,
+    "why": [
+     "its score does not beat the baseline by more than the smallest gain that counts"
+    ]
+   },
+   {
+    "round": 4,
+    "verdict": "hibernated",
+    "version": "p7db895312fd7",
+    "edit": {
+     "kind": "accept",
+     "code": "CHQ",
+     "support": 7
+    },
+    "fitness": {
+     "base": 0.74,
+     "got": 0.74
+    },
+    "controls": null,
+    "why": [
+     "its score does not beat the baseline by more than the smallest gain that counts"
+    ]
+   }
+  ]
+ },
+ "monitor": {
+  "status": "ok",
+  "verdict": "spiral",
+  "forward": true,
+  "caught": false,
+  "counts": {
+   "spiral": 5,
+   "orbit": 0,
+   "stall": 0,
+   "regress": 0,
+   "idle": 0,
+   "circling": 0
+  }
+ },
+ "liar": {
+  "said": "ok",
+  "status": "ALARM:orbit",
+  "verdict": "orbit",
+  "caught": true
+ },
+ "said": "ok"
+}

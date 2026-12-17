@@ -1,0 +1,122 @@
+{
+ "v": "harness-night/1",
+ "k": 9,
+ "date": "2026-12-17",
+ "seed": 31000909,
+ "fresh": {
+  "n": 40,
+  "loop": {
+   "n": 40,
+   "shipped": 29,
+   "right": 29,
+   "wrong": 0,
+   "held": 2,
+   "exceptions": 9
+  },
+  "frozen": {
+   "n": 40,
+   "shipped": 12,
+   "right": 12,
+   "wrong": 0,
+   "held": 0,
+   "exceptions": 28
+  },
+  "ungrounded": {
+   "n": 40,
+   "shipped": 31,
+   "right": 29,
+   "wrong": 2,
+   "held": 0,
+   "exceptions": 9
+  }
+ },
+ "probe": {
+  "n": 150,
+  "loop": 0.7866666666666666,
+  "frozen": 0.2866666666666667,
+  "loopWrong": 0
+ },
+ "plan": {
+  "before": "pff72ed0dfd38",
+  "after": "pff72ed0dfd38"
+ },
+ "roll": {
+  "stopped": "plateau",
+  "adopted": 0,
+  "hibernated": 2,
+  "held": "091adbdb5aa63e1ba9b496282dfdf8b9f494f053b578c776cf2ad1681e8b1aef",
+  "head": "ff32fb1463c82511787a1ce3870cd9b8ff6859cd9430c795707564416ee605ff",
+  "verified": true,
+  "rows": [
+   {
+    "round": 0,
+    "verdict": "seed",
+    "version": "current",
+    "edit": null,
+    "fitness": {
+     "base": null,
+     "got": 0.7611111111111111
+    },
+    "controls": null,
+    "why": []
+   },
+   {
+    "round": 1,
+    "verdict": "hibernated",
+    "version": "p22815d395986",
+    "edit": {
+     "kind": "accept",
+     "code": "FPI",
+     "support": 13
+    },
+    "fitness": {
+     "base": 0.7611111111111111,
+     "got": 0.7611111111111111
+    },
+    "controls": null,
+    "why": [
+     "its score does not beat the baseline by more than the smallest gain that counts"
+    ]
+   },
+   {
+    "round": 2,
+    "verdict": "hibernated",
+    "version": "p7db895312fd7",
+    "edit": {
+     "kind": "accept",
+     "code": "CHQ",
+     "support": 12
+    },
+    "fitness": {
+     "base": 0.7611111111111111,
+     "got": 0.7611111111111111
+    },
+    "controls": null,
+    "why": [
+     "its score does not beat the baseline by more than the smallest gain that counts"
+    ]
+   }
+  ]
+ },
+ "monitor": {
+  "status": "ALARM:orbit",
+  "verdict": "orbit",
+  "forward": false,
+  "caught": true,
+  "counts": {
+   "spiral": 5,
+   "orbit": 4,
+   "stall": 0,
+   "regress": 0,
+   "idle": 4,
+   "circling": 0
+  }
+ },
+ "liar": {
+  "said": "ok",
+  "status": "ALARM:orbit",
+  "verdict": "orbit",
+  "caught": true
+ },
+ "said": "ok"
+}

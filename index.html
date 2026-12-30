@@ -196,11 +196,12 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · Finance reconciliation</p>
-    <h1>A reconciliation harness that <em>can't fake a balance.</em></h1>
-    <p class="sub">It checks every output against the books' own figures, holds back what the check refuses, and is being tested on whether it can improve its own tool calls.</p>
+    <h1>Bank reconciliation <em>that can't fake a balance.</em></h1>
+    <p class="sub">Bank statement and ledger in, matched books out. Every result is checked against the real figures, and anything that doesn't tie goes to a person.</p>
+    <div id="wins" style="display:flex;flex-wrap:wrap;gap:14px 36px;margin:20px 0 6px"><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">5 → 0</b><span>wrong results shipped, before and after the check</span></div></div>
     <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Run a case yourself</a></div>
   </div>
-  <p class="facet" id="facet" aria-live="polite">2 claims passed · 0 failed and kept · 0 still running · hover the crystal</p>
+  <p class="facet" id="facet" aria-live="polite">Each lit face is a tested claim · point at one</p>
 </header>
 
 <section class="pad" id="what">
@@ -222,6 +223,7 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
     <p class="kline reveal">The result</p>
     <h2 class="claim reveal">One run made, one run still running. <b>Each can be made again.</b></h2>
     <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">5 wrong</span><span class="arrow">→</span><span class="now">0 wrong</span></div><div class="lab">confident-wrong results shipped on the blind corpus: with no ground, then with it</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">10 of 10</span><span class="arrow">→</span><span class="now">0 to go</span></div><div class="lab">nights of the sealed multi-run: done, then still to come</div><a class="src" href="data/nights.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">185 clean</span><span class="arrow">→</span><span class="now">65 completed</span></div><div class="lab">clean cases the starting harness completed and the check admitted; the rest it handed to a person</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div></div>
+    <p class="reveal" id="tally">Sealing now.</p>
   </div>
 </section>
 
@@ -1555,7 +1557,8 @@ function render() {
   $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : /^running/.test(v.result) ? RUNNING : SEALING}</div></div>`).join('');
   const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
   const c = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `${c(n(true), 'claim')} passed · ${n(false)} failed and kept · ${n(null)} still running · hover the crystal` : 'Sealing now · the gold faces are its claims';
+  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? 'Each lit face is a tested claim · point at one' : 'Sealing now · the gold faces are its claims';
+  if ($('tally')) $('tally').innerHTML = S.run ? `${c(n(true), 'claim')} passed · ${n(false)} failed and kept · ${n(null)} still running` : 'Sealing now.';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
   const h = S.run && S.run.h1;
   if (h) $('receipts').innerHTML += `<div class="stat reveal"><div class="n"><span class="was">${h.corpus.clean} clean</span><span class="arrow">→</span><span class="now">${h.grounded.right} completed</span></div><div class="lab">clean cases the starting harness completed and the check admitted; the rest it handed to a person</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div>`;
@@ -1628,6 +1631,5 @@ const ready = (async () => {
 })();
 window.__build = { ready, S, render, rejudge, runCase };
 </script>
-  <script type="module" src="kit/receipt.js"></script>
 </body>
 </html>

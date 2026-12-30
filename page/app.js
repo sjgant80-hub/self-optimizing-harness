@@ -31,7 +31,8 @@ function render() {
   $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : /^running/.test(v.result) ? RUNNING : SEALING}</div></div>`).join('');
   const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
   const c = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
-  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `${c(n(true), 'claim')} passed · ${n(false)} failed and kept · ${n(null)} still running · hover the crystal` : 'Sealing now · the gold faces are its claims';
+  $('facet').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? 'Each lit face is a tested claim · point at one' : 'Sealing now · the gold faces are its claims';
+  if ($('tally')) $('tally').innerHTML = S.run ? `${c(n(true), 'claim')} passed · ${n(false)} failed and kept · ${n(null)} still running` : 'Sealing now.';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
   const h = S.run && S.run.h1;
   if (h) $('receipts').innerHTML += `<div class="stat reveal"><div class="n"><span class="was">${h.corpus.clean} clean</span><span class="arrow">→</span><span class="now">${h.grounded.right} completed</span></div><div class="lab">clean cases the starting harness completed and the check admitted; the rest it handed to a person</div><a class="src" href="data/run-h1.json">receipt: the recorded run ↗</a></div>`;

@@ -64,6 +64,23 @@ function runCase() {
   const a = HARNESS.ship(c, 0, p, orc, false), b = HARNESS.ship(c, 0, p, orc, true);
   $('caseOut').innerHTML = `Case ${esc(c.id)} · ${c.bank.lines.length} bank lines · ${c.book.entries.length} ledger entries · planted truth: ${e.truth.verdict}${e.truth.kinds.length ? ' (' + esc(e.truth.kinds.join(', ')) + ')' : ''}\nWithout the check: ${outcome(a, e.truth)}\nWith the check:    ${outcome(b, e.truth)}`;
 }
+// a visitor's own month: the same harness, the same check, on the lines they paste (tabs or | between the columns)
+const say = (p) => (p / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function fillOwn() {
+  const e = S.examples && S.examples.cases.clean; if (!e || $('ownBank').value) return;
+  const c = e.case; $('ownBank').value = c.bank.lines.map((l) => [l.date, l.text, l.amount, l.code].join(' | ')).join('\n'); $('ownBook').value = c.book.entries.map((x) => [x.date, x.ref, say(x.amount)].join(' | ')).join('\n');
+  $('ownOpen').value = say(c.bank.opening); $('ownClose').value = say(c.bank.closing); $('ownLedger').value = say(c.book.closing);
+}
+function checkOwn() {
+  const rows = (id) => $(id).value.split('\n').filter((x) => x.trim()).map((x) => x.split(/\t|\|/).map((y) => y.trim())), cash = (id) => LEDGER.groundAmount($(id).value.trim());
+  const lines = rows('ownBank').map(([date, text = '', amount, code = ''], i) => ({ id: `B${i + 1}`, date, text, amount, code })), entries = rows('ownBook').map(([date, ref = '', amount], i) => ({ id: `L${i + 1}`, date, ref, amount: LEDGER.groundAmount(amount) }));
+  const bad = [...lines, ...entries].find((x) => LEDGER.dayNum(x.date) === null || (x.id[0] === 'B' ? LEDGER.groundAmount(x.amount) : x.amount) === null), ends = ['ownOpen', 'ownClose', 'ownLedger'].map(cash);
+  if (bad || !lines.length || !entries.length || ends.includes(null)) { $('ownOut').textContent = bad ? `${bad.id} does not read. Dates look like 2026-12-30 and amounts like 1,234.56 or -1,234.56.` : 'Put in the lines and the three balances, like 1,234.56.'; return; }
+  const last = [...lines, ...entries].map((x) => x.date).sort().pop(), [y, m] = last.split('-').map(Number), end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const c = { id: 'yours', period: { start: `${last.slice(0, 8)}01`, end }, bank: { opening: ends[0], closing: ends[1], lines }, book: { opening: ends[0], closing: ends[2], entries } };
+  const r = HARNESS.ship(c, 0, S.plan || HARNESS.PLAN_V0, LEDGER.oracle([c]), true), left = r.report ? [...r.report.exceptions, ...r.report.unparsed] : [];
+  $('ownOut').textContent = r.outcome === 'shipped' ? `Reconciled. ${r.report.pairs.length} bank lines matched to the penny, ${r.report.bankOnly.length} fees or interest, ${r.report.outstanding.length} still to clear.` : r.outcome === 'held' ? `Held for you: ${r.reasons.join(', ')}.` : `For you to look at: ${left.join(', ') || 'every line'}.`;
+}
 function rejudge() {
   const again = CLAIMS.verdicts(S.run);
   $('rejudgeOut').innerHTML = S.run && (S.run.h1 || S.run.r1.length) ? `<span class="pass">Judged again here, by the same code:</span>\n${again.map((v) => `${v.id} ${v.pass === null ? '' : v.pass ? 'pass: ' : 'FAIL: '}${esc(v.result)}`).join('\n')}` : 'There is no recorded run yet: every claim is running.';
@@ -97,6 +114,8 @@ const ready = (async () => {
   S.run = { h1: published && published.parts.includes('h1') ? await getJSON('data/run-h1.json') : null, r1: nights ? nights.nights : [] };   // each asked for only when it is on file
   S.examples = await getJSON('data/examples.json'); S.plan = await getJSON('loop/plan/plan.json'); S.gates = await getJSON('data/gates.json');
   render();
+  $('saveResult').addEventListener('click', saveResult);
+  $('ownGo').addEventListener('click', checkOwn); fillOwn();
   $('rejudge').addEventListener('click', rejudge);
   $('runCase').addEventListener('click', runCase);
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
@@ -104,3 +123,16 @@ const ready = (async () => {
   HOUSE.reveal(document); HOUSE.light(document);
 })();
 window.__build = { ready, S, render, rejudge, runCase };
+
+// save what is on the glass, as it stands: every answer, and what the visitor typed
+function saveResult() {
+  const lines = [document.title, location.href.split('#')[0], new Date().toISOString(), ''];
+  for (const g of document.querySelectorAll('.glass')) {
+    lines.push(g.innerText.trim());
+    for (const el of g.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]),select,textarea')) if (el.value) lines.push((el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText.split('\n')[0].trim()) || el.id) + ': ' + el.value);
+    lines.push('', '---', '');
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+  a.download = 'self-optimizing-harness-result.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

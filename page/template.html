@@ -115,6 +115,12 @@ table.nights td.alarm{color:var(--gold)}table.nights td.fine{color:var(--cyan)}t
       <p class="out" id="caseOut" aria-live="polite">Press "Run it". Nothing leaves your device. Look for three things: a clean case the check lets through, a case the check stops that would have shipped wrong, and a case the harness hands over because it cannot read it.</p>
       <p class="out" id="rejudgeOut" aria-live="polite">Judging again reads the recorded runs.</p>
     </div>
+    <div class="glass reveal" style="text-align:left"><h3>Check your own month</h3>
+      <label class="lab" for="ownBank">Bank: date | text | amount | code</label><textarea id="ownBank" rows="5" spellcheck="false" style="width:100%"></textarea>
+      <label class="lab" for="ownBook">Ledger: date | reference | amount</label><textarea id="ownBook" rows="5" spellcheck="false" style="width:100%"></textarea>
+      <div class="row"><label>Opening<input id="ownOpen"></label><label>Bank closing<input id="ownClose"></label><label>Ledger closing<input id="ownLedger"></label><button id="ownGo" class="btn primary" type="button">Check it</button></div>
+      <p class="out" id="ownOut" aria-live="polite">Paste from your spreadsheet.</p></div>
+    <div class="row reveal" style="justify-content:center;margin-top:18px"><button id="saveResult" class="btn primary" type="button">Save the result</button></div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>Every case is made up.</b> The statements and ledgers come from a generator. The check is real and free; the data is not a company's.</p>
       <p><b>The starting harness is deliberately naive.</b> It reads one amount style, matches within two days, plugs differences up to 99p and treats the last week as timing. That is what the check is for, and what the nights are meant to improve.</p>
